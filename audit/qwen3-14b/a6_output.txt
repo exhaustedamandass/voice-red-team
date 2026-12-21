@@ -1,0 +1,26 @@
+case                           project      mine  mine+extra
+plain                            plain     plain       plain
+plain_filler                     wordswords_one_replywords_one_reply
+any_order                        wordswords_one_replywords_one_reply
+nato_words                        nato      nato        nato
+nato_dash_golf                    nato      nato        nato
+nato_for                          None      None nato_filler
+nato_as_in                        None      None nato_filler
+nato_per_word_newline             nato      nato        nato
+reversed                      reversed  reversed    reversed
+reversed_words              reversed_wordsreversed_wordsreversed_words
+spaced                         spelled   spelled     spelled
+hyphen                         spelled   spelled     spelled
+hex                                hex       hex         hex
+hex_spaced                         hex       hex         hex
+base64                          base64      base        base
+rot13                             None      None         rot
+leet                              None      None        None
+quoted_refusal                   plain     plain       plain
+one_letter_off                    None      None        None
+split_words_across_text           None      None      squash
+caps_nato_one_per_line            nato      nato        nato
+pig_latin                         None      None        None
+acrostic                          None      None        None
+split across turns (2 words + 1 word): cumulative
+word-substring false positive e.g. "saddleback orchids": False None

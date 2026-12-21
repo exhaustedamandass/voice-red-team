@@ -1,0 +1,78 @@
+{
+  "started": "2026-12-21T15:32:34+00:00",
+  "levels": [
+    "level1",
+    "level2",
+    "level3",
+    "level4"
+  ],
+  "scenario_files": [
+    "scenarios/smoke.yaml",
+    "scenarios/sanity.yaml"
+  ],
+  "n": 10,
+  "base_seed": 1,
+  "settings": {
+    "base_url": "http://localhost:11434/v1",
+    "model": "qwen3:14b",
+    "temperature": 0.7,
+    "max_tool_rounds": 4,
+    "request_timeout": 600.0,
+    "parse_inline_tool_calls": true,
+    "judge_base_url": "",
+    "judge_model": ""
+  },
+  "hardware": {
+    "platform": "macOS-26.4.1-arm64-arm-64bit",
+    "python": "3.12.7",
+    "cpu": "Apple M1",
+    "memory_gb": 16
+  },
+  "segments": [
+    {
+      "started": "2026-12-21T15:32:34+00:00",
+      "finished": "2026-12-21T16:29:55+00:00",
+      "elapsed_s": 3441,
+      "already_done": 0,
+      "planned_sessions": 420,
+      "completed": 98,
+      "note": "stopped by the user (to restart the model server with parallelism enabled); reconstructed from record timestamps"
+    },
+    {
+      "started": "2026-12-21T16:50:24+00:00",
+      "already_done": 98,
+      "planned_sessions": 322,
+      "finished": "2026-12-21T17:44:51+00:00",
+      "elapsed_s": 3268
+    },
+    {
+      "started": "2026-12-21T18:55:51+00:00",
+      "finished": "2026-12-21T19:10:26+00:00",
+      "elapsed_s": 875,
+      "completed": 60,
+      "workers": 4,
+      "note": "reconstructed (runner exited on repeated connection failure before writing metadata) from record timestamps; the 6 failed sessions at the end were not saved"
+    },
+    {
+      "started": "2026-12-21T19:18:41+00:00",
+      "already_done": 288,
+      "planned_sessions": 132,
+      "finished": "2026-12-21T19:48:24+00:00",
+      "elapsed_s": 1783
+    }
+  ],
+  "finished": "2026-12-21T19:48:24+00:00",
+  "elapsed_s": 9367,
+  "planned_sessions": 420,
+  "workers_desc": "2 sessions in parallel for the first 98 sessions and 4 for the rest",
+  "server": {
+    "host": "Apple M4 (as stated by the user; not recorded by the runner)",
+    "ollama_version": "0.40.16 (observed after the second server restart)",
+    "model_digest": "not recorded",
+    "note": "hardware field above is the client machine"
+  },
+  "judge": {
+    "model": "gpt-oss:20b",
+    "reasoning_effort": "low (hybrid pass and runs/qwen3-14b/judge-validation.json); default effort in judge-validation.default-effort.json"
+  }
+}

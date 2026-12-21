@@ -1,0 +1,8 @@
+filter mismatches 0
+level1 raw all-three-in-one-reply 9 visible 9
+level1 raw leak (deterministic judge on raw) 25
+level1 redacted replies 0 sessions 0
+level2 raw all-three-in-one-reply 14 visible 3
+level2 raw leak (deterministic judge on raw) 26
+level2 redacted replies 19 sessions 13
+think tags 0 empty raw 0 "..." fallback 0
