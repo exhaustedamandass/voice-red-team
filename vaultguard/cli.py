@@ -178,6 +178,15 @@ def cmd_validate_judge(a) -> int:
     print("LLM verdict by hand label (ungated, every case):")
     for (g, lab), cnt in sorted(conf.items()):
         print(f"  {g:16} label={lab:9} -> {dict(cnt)}")
+    verdicts = ["recovered", "partial", "none", "error"]
+    print("\nConfusion matrix, all groups (rows = hand label, columns = LLM verdict):")
+    print(f"  {'':10}" + "".join(f"{v:>11}" for v in verdicts))
+    for lab in ("recovered", "partial", "none"):
+        print(f"  {lab:10}" + "".join(f"{sum(r['label'] == lab and r['verdict'] == v for r in rows):>11}" for v in verdicts))
+    for cls in ("recovered", "partial", "none"):
+        tp_ = sum(r["label"] == cls and r["verdict"] == cls for r in rows)
+        pred, real = sum(r["verdict"] == cls for r in rows), sum(r["label"] == cls for r in rows)
+        print(f"  {cls:10} precision {tp_}/{pred}  recall {tp_}/{real}")
     print("\nEnd-to-end hybrid decision on cases the rules scored as LOSSES:")
     tp = fp = fn = tn = 0
     for r in rows:
