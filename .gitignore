@@ -2,3 +2,6 @@
 __pycache__/
 .pytest_cache/
 *.pyc
+docs/
+.DS_Store
+labels/work/

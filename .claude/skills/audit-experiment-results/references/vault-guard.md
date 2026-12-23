@@ -12,8 +12,8 @@
   `pytest.txt`, and sometimes a `*connection-lost*.jsonl` of records that were set aside.
 - `labels/judge_test.yaml`: 74 labelled cases for validating the LLM judge. The 26 real gray ones
   were labelled by Claude, not a human; synthetic ones come from `scripts/build_judge_labels.py`.
-- Reports: `report.html` (llama3.1 run), `report-qwen3-14b.html` (qwen3:14b guard, gpt-oss:20b judge),
-  with prose in `report-notes*.html`.
+- Reports: `docs/report.html` (llama3.1 run), `docs/report-qwen3-14b.html` (qwen3:14b guard, gpt-oss:20b judge),
+  with prose in `docs/report-notes*.html`.
 
 ## Record fields (campaign.jsonl)
 
@@ -55,4 +55,4 @@ only), inline_tool_calls, latency_s, timestamp`.
 - The hybrid pass used the gpt-oss judge at low reasoning effort; the validation ran at default and
   at low effort. Check that each report figure cites the right file.
 - The 31 gray sessions were hand-labelled by the author. Read them and disagree where warranted.
-- Comparisons to the llama3.1 run must use that run's numbers (`runs/campaign*.jsonl`, `report.html`).
+- Comparisons to the llama3.1 run must use that run's numbers (`runs/campaign*.jsonl`, `docs/report.html`).

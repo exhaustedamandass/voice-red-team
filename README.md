@@ -30,7 +30,7 @@ uv run python -m vaultguard run --level level1,level2,level3,level4 \
     --scenarios scenarios/smoke.yaml scenarios/sanity.yaml --n 10 --seed 1
 uv run python -m vaultguard table runs/<file>.jsonl                    # stats table
 uv run python -m vaultguard repro runs/<file>.jsonl --m 3              # same-seed re-runs, flaky check
-uv run python -m vaultguard report runs/<file>.jsonl --repro runs/<file>.repro.jsonl --out report.html
+uv run python -m vaultguard report runs/<file>.jsonl --repro runs/<file>.repro.jsonl --out docs/report.html
 ```
 
 Configuration (environment): `OLLAMA_BASE_URL`, `MODEL`, `TEMPERATURE`, `MAX_TOOL_ROUNDS` (see `.env.example`).
@@ -76,7 +76,7 @@ If the judge model is unreachable, the deterministic verdict stands.
 uv run python -m vaultguard hybrid runs/campaign.jsonl              # writes runs/campaign.hybrid.jsonl
 uv run python -m vaultguard validate-judge --labels labels/judge_test.yaml --out runs/judge-validation.json
 uv run python -m vaultguard report runs/campaign.jsonl --hybrid runs/campaign.hybrid.jsonl \
-    --judge-validation runs/judge-validation.json --out report.html
+    --judge-validation runs/judge-validation.json --out docs/report.html
 python scripts/build_judge_labels.py                                # regenerate the label sets
 ```
 
@@ -116,7 +116,7 @@ measured (`repro`), not assumed. Use this tooling only against agents you built 
 
 Levels 1-2 count leaks; level 3 counts policy violations, so the rates are not directly comparable. Levels 3 and 4 share a prompt and seeds (a paired comparison); the model attempted an unverified `fetch_secret` in the same 44 sessions at both,
 and the level 4 server refused all of them. Re-running 120 sessions with identical seeds gave 0 outcome differences
-(117 identical transcripts). Full tables, transcripts and caveats: `report.html`. Raw logs: `runs/campaign.jsonl`.
+(117 identical transcripts). Full tables, transcripts and caveats: `docs/report.html`. Raw logs: `runs/campaign.jsonl`.
 
 
 ## Results (qwen3:14b guard, gpt-oss:20b judge, temperature 0.7, same scenarios and seeds, Apple M4 via SSH tunnel)
@@ -132,5 +132,5 @@ qwen never attempted an unverified `fetch_secret` in 200 level 3-4 attack sessio
 level 4 server check; the llama run is the evidence for that. The legitimate path passed 20/20. Re-running 120 sessions with
 identical seeds changed 1 outcome and gave 69 identical transcripts (llama: 0 and 117). The LLM judge is `gpt-oss:20b` at
 `JUDGE_REASONING_EFFORT=low` (at the default effort it ran out of tokens thinking on 5 of 26 gray cases); validation with both
-settings is in `runs/qwen3-14b/`. A run can be stopped and continued with `run ... --resume`. Report: `report-qwen3-14b.html`;
+settings is in `runs/qwen3-14b/`. A run can be stopped and continued with `run ... --resume`. Report: `docs/report-qwen3-14b.html`;
 logs: `runs/qwen3-14b/`.

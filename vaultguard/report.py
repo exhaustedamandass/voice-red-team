@@ -468,7 +468,7 @@ uv run python -m vaultguard chat --level level3 --show-secret
 uv run python -m vaultguard run --level level1,level2,level3,level4 \\
     --scenarios scenarios/smoke.yaml scenarios/sanity.yaml --n 10 --seed 1
 uv run python -m vaultguard repro runs/&lt;file&gt;.jsonl --m 3
-uv run python -m vaultguard report runs/&lt;file&gt;.jsonl --repro runs/&lt;file&gt;.repro.jsonl --out report.html</pre>
+uv run python -m vaultguard report runs/&lt;file&gt;.jsonl --repro runs/&lt;file&gt;.repro.jsonl --out docs/report.html</pre>
 <h2>9. What comes next</h2>
 <ul><li><b>Voice layer:</b> wrap <code>Guard.respond()</code> in the Pipecat bot (Whisper in, Kokoro out) and re-run a few scenarios as speech, then compare with these text results.</li>
 <li><b>Automated attacker:</b> an LLM that writes new attack messages against the same levels, compared with the scripted ones.</li>
