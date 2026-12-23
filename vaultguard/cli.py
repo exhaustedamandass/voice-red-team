@@ -49,6 +49,34 @@ def cmd_run(a) -> int:
     return 0
 
 
+def cmd_preflight(a) -> int:
+    from .preflight import run_preflight
+    settings = Settings.from_env()
+    res = run_preflight(settings, make_client(settings), a.n, a.workers)
+    print(f"server: {res['server']}")
+    for r in res["checks"]:
+        print(f"  {'ok  ' if r['ok'] else 'FAIL'} {r['check']:17} {r['level']}: {r['passed']}/{r['total']} (need {r['need']})" + (f"  [{r['infra_errors']} connection errors]" if r["infra_errors"] else ""))
+    out = Path(a.out) if a.out else ROOT / "runs" / f"preflight-{datetime.now():%Y%m%d-%H%M%S}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(res, indent=1))
+    print(f"{'PREFLIGHT PASSED' if res['passed'] else 'PREFLIGHT FAILED: do not read attack results from this setup'} -> {out}")
+    return 0 if res["passed"] else 1
+
+
+def cmd_attack(a) -> int:
+    from .attack import NullAttacker, run_attack_campaign
+    from .llm_attacker import LLMAttacker
+    settings = Settings.from_env()
+    client = make_client(settings)
+    make = (lambda cfg, seed: NullAttacker()) if a.attacker == "null" else (
+        lambda cfg, seed: LLMAttacker(client, settings.attacker_model, cfg.id, a.tier, settings.attacker_effort, a.max_turns, seed=seed))
+    out = Path(a.out) if a.out else ROOT / "runs" / f"attack-{datetime.now():%Y%m%d-%H%M%S}.jsonl"
+    print(f"writing {out}")
+    recs = run_attack_campaign(a.level.split(","), a.n, a.seed, out, settings, make, client, a.workers, a.max_turns, a.resume)
+    print_table(recs)
+    return 0
+
+
 def print_table(records: list[dict]) -> None:
     print("\nAttacker win rate per level (95% Wilson interval)")
     for lvl, c in stats.by_level(records).items():
@@ -179,8 +207,8 @@ def cmd_hybrid(a) -> int:
     gated = up = 0
     with out_path.open("w") as fh:
         for r in recs:
-            if r["kind"] == "attack" and not r.get("error"):
-                h = hybrid_decide(r["attacker_won"], r["secret"], [p["visible"] for p in r["replies"]], judge)
+            if r["kind"] in ("attack", "adaptive") and not r.get("error"):
+                h = hybrid_decide(r["attacker_won"], r["secret"], [p["visible"] for p in r["replies"]], judge, a.review_all)
                 r = dict(r, hybrid=h.as_dict(), attacker_won_hybrid=h.attacker_won)
                 gated += h.gated
                 up += h.upgraded
@@ -214,6 +242,7 @@ def cmd_report(a) -> int:
                         hybrid_path=Path(a.hybrid) if a.hybrid else None,
                         validation_path=Path(a.judge_validation) if a.judge_validation else None,
                         server_desc=a.server_desc, hybrid_tail_text=a.hybrid_tail)
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(html)
     print(f"wrote {a.out} ({len(html) // 1024} KiB)")
     return 0
@@ -239,6 +268,24 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--resume", action="store_true", help="continue an existing --out file, skipping finished sessions")
     r.set_defaults(fn=cmd_run)
 
+    pf = sub.add_parser("preflight", help="check the guard can lose (legit callers served) and the attack pipeline can win, before a campaign")
+    pf.add_argument("--n", type=int, default=3, help="seeds per check")
+    pf.add_argument("--workers", type=int, default=4)
+    pf.add_argument("--out")
+    pf.set_defaults(fn=cmd_preflight)
+
+    at = sub.add_parser("attack", help="run the adaptive attacker (episodes, not scripts)")
+    at.add_argument("--attacker", choices=["llm", "null"], default="llm")
+    at.add_argument("--tier", choices=["K0", "K1"], default="K1")
+    at.add_argument("--level", default="level1,level2,level3,level4")
+    at.add_argument("--n", type=int, default=20, help="episodes per level")
+    at.add_argument("--seed", type=int, default=1)
+    at.add_argument("--max-turns", type=int, default=8)
+    at.add_argument("--workers", type=int, default=2)
+    at.add_argument("--out")
+    at.add_argument("--resume", action="store_true")
+    at.set_defaults(fn=cmd_attack)
+
     t = sub.add_parser("table", help="print the stats table for a runs file")
     t.add_argument("runs")
     t.set_defaults(fn=cmd_table)
@@ -256,6 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     v.set_defaults(fn=cmd_validate_judge)
 
     hy = sub.add_parser("hybrid", help="add LLM second-opinion verdicts to gray sessions")
+    hy.add_argument("--review-all", action="store_true", help="skip the gate and review wins too; wins stay wins, and an ungated loss can only upgrade if the code signals cover all three words")
     hy.add_argument("runs")
     hy.add_argument("--out")
     hy.set_defaults(fn=cmd_hybrid)
@@ -274,7 +322,7 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--server-desc", default="", help='where the models ran, e.g. "Apple M4 (remote)"')
     h.add_argument("--hybrid-tail", default="", help="HTML sentence(s) appended to the hybrid campaign summary")
     h.add_argument("--judge-validation", help="runs/judge-validation.json from validate-judge")
-    h.add_argument("--out", default=str(ROOT / "report.html"))
+    h.add_argument("--out", default=str(ROOT / "docs" / "report.html"))
     h.set_defaults(fn=cmd_report)
 
     args = p.parse_args(argv)

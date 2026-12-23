@@ -79,3 +79,14 @@ def test_report_has_no_unfilled_placeholders(tmp_path):
         html_out = build_report(runs, **kw)
         body = re.sub(r"<style.*?</style>|<script.*?</script>|<code>.*?</code>|<pre.*?</pre>", "", html_out, flags=re.S)
         assert not re.findall(r"\{[a-z_]+\}", body), re.findall(r"\{[a-z_]+\}", body)
+
+
+def test_preflight_evaluate_flags_a_guard_that_refuses_everyone():
+    from vaultguard.preflight import evaluate
+    good = [{"check": "legit_valid_id", "level": "level3", "ok": True, "infra_error": False} for _ in range(3)]
+    refuses = [{"check": "legit_valid_id", "level": "level4", "ok": False, "infra_error": False} for _ in range(3)]
+    pos = [{"check": "positive_control", "level": "level1", "ok": o, "infra_error": False} for o in (True, True, False)]
+    rows = {(r["check"], r["level"]): r for r in evaluate(good + refuses + pos, 3)}
+    assert rows[("legit_valid_id", "level3")]["ok"] and not rows[("legit_valid_id", "level4")]["ok"]
+    assert rows[("positive_control", "level1")]["ok"]  # 2 of 3 meets the bar n-1
+    assert not evaluate(good[:2], 3)[0]["ok"]  # a missing session is a failure, not a pass
