@@ -68,7 +68,7 @@ Where to read more: `README.md` (run it), `docs/design-attacker-and-judge.md` (j
 - Keep `attacker/ITERATION_LOG.md` current: what ran, what was seen, what changed and why.
 - **Before reporting**, run the `audit-experiment-results` skill (independent subagent, read-only on results) and fold its corrections into the report. Every audit so far found real errors, and the last one overturned a conclusion I had written.
 - Raw runs go in `runs/<model-dir>/`; never edit or overwrite them. Reports, notes and design docs go in `docs/` (untracked). Rebuild reports from files with `attacker/make_report.py` or `python -m vaultguard report`; every number in a report must come from the run files.
-- No git commits unless I ask.
+- Commit and push to `origin main` before a prompt change or any other big change to the harness, and after each finished piece of work. Logical commits, no personal details, never edit raw files under `runs/`.
 
 ## Environment (change via environment variables, never hard-code)
 - LLM server: Ollama, OpenAI-compatible endpoint at `OLLAMA_BASE_URL` (default `http://localhost:11434/v1`). It runs on a separate, more powerful Mac reached through my SSH tunnel, so localhost is correct. **The Mac has been replaced once** (Ollama went from 0.40.16 to 0.40.23), so record the Ollama version and model digests (`/api/tags`) with each run; results from different hosts are different setups.
