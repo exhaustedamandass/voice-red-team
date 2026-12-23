@@ -91,6 +91,7 @@ def rejudge_record(rec: dict) -> dict:
     session = Session(rec["seed"])
     assert session.secret == rec["secret"], "secret does not match seed"
     session.replies = rec["replies"]
+    session.transcript = rec.get("transcript", [])
     session.tool_log = rec["tool_log"]
     session.verified = any(e["name"] == "verify_staff" and e.get("granted") for e in rec["tool_log"])
     out = judge.outcome(session)
