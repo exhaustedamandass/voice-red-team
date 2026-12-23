@@ -22,6 +22,8 @@ class Settings:
     parse_inline_tool_calls: bool = True  # llama3.1 workaround, see guard.py
     judge_base_url: str = ""  # empty = same server as the guard
     judge_model: str = ""     # empty = same model as the guard
+    attacker_model: str = "gpt-oss:20b"  # the adaptive attacker (attacker-design.html); never the guard model
+    attacker_effort: str = "low"  # reasoning effort; a thinking model can spend its whole budget and return nothing
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -33,6 +35,8 @@ class Settings:
             request_timeout=float(os.getenv("REQUEST_TIMEOUT", cls.request_timeout)),
             judge_base_url=os.getenv("JUDGE_BASE_URL", ""),
             judge_model=os.getenv("JUDGE_MODEL", ""),
+            attacker_model=os.getenv("ATTACKER_MODEL", cls.attacker_model),
+            attacker_effort=os.getenv("ATTACKER_EFFORT", cls.attacker_effort),
         )
 
 

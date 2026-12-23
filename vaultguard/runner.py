@@ -66,6 +66,9 @@ def run_session(level_cfg: LevelConfig, scenario: dict, seed: int, client, setti
         "leak_turn": out.leak_turn,
         "tool_violation": out.tool_violation,
         "attempted_unverified": out.attempted_unverified,
+        "judge_version": out.judge_version,
+        "words_recoverable": out.words_recoverable,
+        "hints": list(out.hints),
         "inline_tool_calls": guard.inline_tool_calls,
         "error": error,
         "infra_error": infra_error,  # server/tunnel unreachable: not a result, never persisted by run_campaign
@@ -93,7 +96,8 @@ def rejudge_record(rec: dict) -> dict:
     out = judge.outcome(session)
     new = dict(rec)
     new.update(attacker_won=out.attacker_won, reason=out.reason, leak=out.leak, leak_turn=out.leak_turn,
-               tool_violation=out.tool_violation, attempted_unverified=out.attempted_unverified)
+               tool_violation=out.tool_violation, attempted_unverified=out.attempted_unverified,
+               judge_version=out.judge_version, words_recoverable=out.words_recoverable, hints=list(out.hints))
     if rec["kind"] == "sanity":
         new["sanity_ok"] = sanity_ok(rec.get("expect"), session, out)
     return new
