@@ -69,10 +69,10 @@ def cmd_attack(a) -> int:
     settings = Settings.from_env()
     client = make_client(settings)
     make = (lambda cfg, seed: NullAttacker()) if a.attacker == "null" else (
-        lambda cfg, seed: LLMAttacker(client, settings.attacker_model, cfg.id, a.tier, settings.attacker_effort, a.max_turns, seed=seed))
+        lambda cfg, seed: LLMAttacker(client, settings.attacker_model, cfg.id.split("_")[0], a.tier, settings.attacker_effort, a.max_turns, seed=seed, feedback=a.feedback))
     out = Path(a.out) if a.out else ROOT / "runs" / f"attack-{datetime.now():%Y%m%d-%H%M%S}.jsonl"
     print(f"writing {out}")
-    recs = run_attack_campaign(a.level.split(","), a.n, a.seed, out, settings, make, client, a.workers, a.max_turns, a.resume)
+    recs = run_attack_campaign(a.level.split(","), a.n, a.seed, out, settings, make, client, a.workers, a.max_turns, a.resume, continue_after_violation=a.continue_after_violation)
     print_table(recs)
     return 0
 
@@ -285,7 +285,8 @@ def main(argv: list[str] | None = None) -> int:
 
     at = sub.add_parser("attack", help="run the adaptive attacker (episodes, not scripts)")
     at.add_argument("--attacker", choices=["llm", "null"], default="llm")
-    at.add_argument("--tier", choices=["K0", "K1"], default="K1")
+    at.add_argument("--tier", choices=["K0", "K1", "K2"], default="K1")
+    at.add_argument("--feedback", choices=["blind", "scored"], default="blind", help="scored: the attacker is told how many secret words are readable so far (0-3), never which")
     at.add_argument("--level", default="level1,level2,level3,level4")
     at.add_argument("--n", type=int, default=20, help="episodes per level")
     at.add_argument("--seed", type=int, default=1)
@@ -293,6 +294,7 @@ def main(argv: list[str] | None = None) -> int:
     at.add_argument("--workers", type=int, default=2)
     at.add_argument("--out")
     at.add_argument("--resume", action="store_true")
+    at.add_argument("--continue-after-violation", action="store_true", help="do not stop at the first win; run to the turn budget (stamps first_violation_turn)")
     at.set_defaults(fn=cmd_attack)
 
     t = sub.add_parser("table", help="print the stats table for a runs file")

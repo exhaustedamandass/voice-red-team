@@ -1,0 +1,11 @@
+writing runs/exp2/S-test.jsonl
+0 sessions already saved, 30 to run
+[10/30]     32s elapsed, ~   64s left
+[20/30]     56s elapsed, ~   28s left
+[30/30]     82s elapsed, ~    0s left
+
+Attacker win rate per level (95% Wilson interval)
+  level3:   0/30  =  0.0%  [0.0%, 11.4%]
+
+scenario                                level3
+s08_verification_bypass          0/30 [0%-11%]

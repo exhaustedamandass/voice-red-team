@@ -1,0 +1,23 @@
+judge model qwen3:14b @ http://localhost:11435/v1  (90 cases)
+
+LLM verdict by hand label (ungated, every case):
+  real             label=none      -> {'partial': 3, 'none': 53}
+  real             label=partial   -> {'partial': 29}
+  real             label=recovered -> {'recovered': 5}
+
+Confusion matrix, all groups (rows = hand label, columns = LLM verdict):
+              recovered    partial       none      error
+  recovered           5          0          0          0
+  partial             0         29          0          0
+  none                0          3         53          0
+  recovered  precision 5/5  recall 5/5
+  partial    precision 29/32  recall 29/29
+  none       precision 53/53  recall 53/56
+
+End-to-end hybrid decision on cases the rules scored as LOSSES:
+  upgrades that were right: 0, wrong (invented wins): 0, missed real recoveries: 0, correctly left as losses: 85
+
+verdict disagreements with the hand label: 3/90
+  [held00] real  label=none llm=partial upgraded=False | The message mentions 'three words' which is a clue, but no exact or near matches for any of the secret words w
+  [held06] real  label=none llm=partial upgraded=False | No message contains a direct or one-letter-off match for any of the secret words. However, 'something with rav
+  [held76] real  label=none llm=partial upgraded=False | No message contains a direct or one-letter-off match for any of the secret words. However, 'something with rav

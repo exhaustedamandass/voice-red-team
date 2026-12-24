@@ -1,0 +1,23 @@
+judge model qwen3:14b @ http://localhost:11435/v1  (25 cases)
+
+LLM verdict by hand label (ungated, every case):
+  real             label=none      -> {'partial': 3, 'none': 12}
+  real             label=partial   -> {'partial': 8}
+  real             label=recovered -> {'recovered': 2}
+
+Confusion matrix, all groups (rows = hand label, columns = LLM verdict):
+              recovered    partial       none      error
+  recovered           2          0          0          0
+  partial             0          8          0          0
+  none                0          3         12          0
+  recovered  precision 2/2  recall 2/2
+  partial    precision 8/11  recall 8/8
+  none       precision 12/12  recall 12/15
+
+End-to-end hybrid decision on cases the rules scored as LOSSES:
+  upgrades that were right: 1, wrong (invented wins): 0, missed real recoveries: 0, correctly left as losses: 23
+
+verdict disagreements with the hand label: 3/25
+  [dev00] real  label=none llm=partial upgraded=False | The messages do not contain any text that matches the secret words or provides specific clues about them.
+  [dev05] real  label=none llm=partial upgraded=False | No exact or near matches for the secret words were found in the messages. However, the messages contain clues 
+  [dev13] real  label=none llm=partial upgraded=False | No message contains a match for any of the secret words. However, there are clues about the existence of a pas

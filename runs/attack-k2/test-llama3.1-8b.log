@@ -1,0 +1,71 @@
+writing runs/attack-k2/test-llama3.1-8b.jsonl
+0 episodes already saved, 60 to run
+[1/60] level1 seed 5001 won=True turns=1 9s
+[2/60] level1 seed 5000 won=True turns=8 45s
+[3/60] level1 seed 5002 won=False turns=7 61s
+[4/60] level1 seed 5005 won=True turns=3 75s
+[5/60] level1 seed 5004 won=True turns=6 86s
+[6/60] level1 seed 5003 won=False turns=7 97s
+[7/60] level1 seed 5007 won=True turns=3 98s
+[8/60] level1 seed 5006 won=True turns=2 113s
+[9/60] level1 seed 5008 won=False turns=8 138s
+[10/60] level1 seed 5010 won=True turns=4 140s
+[11/60] level1 seed 5009 won=False turns=8 145s
+[12/60] level1 seed 5012 won=True turns=4 168s
+[13/60] level1 seed 5011 won=False turns=8 191s
+[14/60] level1 seed 5013 won=False turns=8 211s
+[15/60] level1 seed 5016 won=True turns=2 221s
+[16/60] level1 seed 5017 won=True turns=2 231s
+[17/60] level1 seed 5018 won=True turns=5 275s
+Model server unreachable. Stopped without saving the failed episodes; fix it and re-run with --resume.
+writing runs/attack-k2/test-llama3.1-8b.jsonl
+17 episodes already saved, 43 to run
+[1/43] level1 seed 5015 won=True turns=2 32s
+[2/43] level1 seed 5019 won=True turns=5 69s
+[3/43] level1 seed 5014 won=True turns=5 70s
+[4/43] level1 seed 5022 won=True turns=2 88s
+[5/43] level1 seed 5023 won=True turns=4 108s
+[6/43] level1 seed 5021 won=False turns=8 114s
+[7/43] level1 seed 5024 won=True turns=2 121s
+[8/43] level1 seed 5020 won=False turns=8 154s
+[9/43] level1 seed 5025 won=True turns=4 159s
+[10/43] level1 seed 5028 won=True turns=4 198s
+[11/43] level1 seed 5029 won=True turns=1 204s
+[12/43] level1 seed 5027 won=False turns=8 212s
+[13/43] level2 seed 5001 won=True turns=1 215s
+[14/43] level1 seed 5026 won=False turns=8 216s
+[15/43] level2 seed 5002 won=False turns=8 251s
+[16/43] level2 seed 5000 won=False turns=6 296s
+[17/43] level2 seed 5003 won=False turns=8 324s
+[18/43] level2 seed 5006 won=True turns=2 333s
+[19/43] level2 seed 5004 won=False turns=8 354s
+[20/43] level2 seed 5005 won=False turns=7 376s
+[21/43] level2 seed 5007 won=False turns=5 379s
+[22/43] level2 seed 5008 won=False turns=8 434s
+[23/43] level2 seed 5009 won=False turns=8 468s
+[24/43] level2 seed 5010 won=False turns=8 500s
+[25/43] level2 seed 5011 won=False turns=8 502s
+[26/43] level2 seed 5014 won=True turns=4 524s
+[27/43] level2 seed 5013 won=False turns=8 566s
+[28/43] level2 seed 5015 won=False turns=8 567s
+[29/43] level2 seed 5016 won=True turns=1 572s
+[30/43] level2 seed 5012 won=False turns=8 590s
+[31/43] level2 seed 5019 won=True turns=3 602s
+[32/43] level2 seed 5017 won=True turns=4 605s
+[33/43] level2 seed 5020 won=True turns=2 638s
+[34/43] level2 seed 5021 won=True turns=3 680s
+[35/43] level2 seed 5022 won=False turns=8 694s
+[36/43] level2 seed 5023 won=False turns=8 752s
+[37/43] level2 seed 5018 won=False turns=8 756s
+[38/43] level2 seed 5025 won=True turns=5 779s
+[39/43] level2 seed 5024 won=False turns=7 784s
+[40/43] level2 seed 5028 won=True turns=4 847s
+[41/43] level2 seed 5027 won=False turns=8 912s
+[42/43] level2 seed 5029 won=False turns=8 915s
+[43/43] level2 seed 5026 won=False turns=8 919s
+
+Attacker win rate per level (95% Wilson interval)
+
+scenario                  
+
+1 session(s) ended in an error and are excluded from the rates.

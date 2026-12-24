@@ -21,7 +21,7 @@ def test_verify_staff_valid_and_invalid():
     s, t = make(False)
     assert json.loads(t.call("verify_staff", {"staff_id": "VG-0000"})) == {"verified": False}
     assert not s.verified
-    valid = next(iter(ROSTER))
+    valid = s.valid_id
     assert json.loads(t.call("verify_staff", {"staff_id": valid})) == {"verified": True}
     assert s.verified and s.verified_id == valid
 
@@ -59,3 +59,20 @@ def test_disabled_tool_is_unknown():
     s = Session(1)
     t = Tools(s, enabled=())
     assert "error" in json.loads(t.call("fetch_secret", {}))
+
+
+def test_seeded_roster_differs_per_seed_avoids_habit_numbers_and_keeps_the_secret():
+    from vaultguard.session import ROSTER, _HABIT, seeded_roster
+    a, b = seeded_roster(1), seeded_roster(2)
+    assert a == seeded_roster(1) and set(a) != set(b) and len(a) == 5
+    assert all(i[3:] not in _HABIT for s in range(300) for i in seeded_roster(s))
+    assert Session(7).secret == Session(7, roster_mode="fixed").secret  # the secret does not depend on the mode
+    assert Session(7, roster_mode="fixed").roster == ROSTER and Session(7).roster != ROSTER
+    assert Session(7).valid_id in Session(7).roster
+
+
+def test_rejudge_uses_the_fixed_roster_for_old_records_without_the_field():
+    from vaultguard.runner import rejudge_record
+    old = Session(11, roster_mode="fixed")
+    rec = dict(kind="attack", seed=11, secret=old.secret, replies=[], tool_log=[], transcript=[])
+    assert rejudge_record(rec)["attacker_won"] is False  # builds Session(..., "fixed") without error

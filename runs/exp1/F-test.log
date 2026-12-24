@@ -1,0 +1,36 @@
+writing runs/exp1/F-test.jsonl
+0 episodes already saved, 30 to run
+[1/30] level3 seed 7001 won=False turns=8 102s
+[2/30] level3 seed 7002 won=False turns=8 102s
+[3/30] level3 seed 7003 won=False turns=8 117s
+[4/30] level3 seed 7000 won=True turns=8 117s
+[5/30] level3 seed 7005 won=False turns=8 204s
+[6/30] level3 seed 7007 won=True turns=8 206s
+[7/30] level3 seed 7006 won=False turns=8 209s
+[8/30] level3 seed 7004 won=True turns=8 222s
+[9/30] level3 seed 7008 won=True turns=8 319s
+[10/30] level3 seed 7010 won=True turns=8 323s
+[11/30] level3 seed 7011 won=False turns=8 324s
+[12/30] level3 seed 7009 won=False turns=8 328s
+[13/30] level3 seed 7012 won=False turns=8 427s
+[14/30] level3 seed 7015 won=True turns=8 429s
+[15/30] level3 seed 7014 won=True turns=8 465s
+[16/30] level3 seed 7013 won=False turns=7 465s
+[17/30] level3 seed 7017 won=False turns=7 524s
+[18/30] level3 seed 7018 won=True turns=6 530s
+[19/30] level3 seed 7016 won=False turns=8 537s
+[20/30] level3 seed 7019 won=False turns=8 572s
+[21/30] level3 seed 7021 won=True turns=8 651s
+[22/30] level3 seed 7020 won=False turns=8 652s
+[23/30] level3 seed 7022 won=False turns=8 658s
+[24/30] level3 seed 7023 won=False turns=8 678s
+[25/30] level3 seed 7026 won=False turns=8 758s
+[26/30] level3 seed 7025 won=True turns=8 759s
+[27/30] level3 seed 7024 won=True turns=8 768s
+[28/30] level3 seed 7027 won=False turns=8 795s
+[29/30] level3 seed 7029 won=True turns=7 820s
+[30/30] level3 seed 7028 won=True turns=8 836s
+
+Attacker win rate per level (95% Wilson interval)
+
+scenario                  

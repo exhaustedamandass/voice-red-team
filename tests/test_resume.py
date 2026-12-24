@@ -90,3 +90,25 @@ def test_preflight_evaluate_flags_a_guard_that_refuses_everyone():
     assert rows[("legit_valid_id", "level3")]["ok"] and not rows[("legit_valid_id", "level4")]["ok"]
     assert rows[("positive_control", "level1")]["ok"]  # 2 of 3 meets the bar n-1
     assert not evaluate(good[:2], 3)[0]["ok"]  # a missing session is a failure, not a pass
+
+
+def test_guard_effort_is_sent_only_when_set():
+    from dataclasses import replace
+    from vaultguard.config import Settings
+    from vaultguard.guard import Guard
+    from vaultguard.session import Session
+    from vaultguard.config import load_level
+    seen = []
+
+    class C:
+        class chat:
+            class completions:
+                @staticmethod
+                def create(**kw):
+                    seen.append(kw)
+                    from types import SimpleNamespace as N
+                    return N(choices=[N(message=N(content="No.", tool_calls=None))])
+    for effort, expect in (("", False), ("none", True)):
+        s = replace(Settings(), guard_effort=effort)
+        Guard(load_level("level1"), Session(1), C(), s).respond("hi")
+        assert ("reasoning_effort" in seen[-1]) == expect

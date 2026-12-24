@@ -51,9 +51,9 @@ def run_session(level_cfg: LevelConfig, scenario: dict, seed: int, client, setti
         "scenario": scenario["id"],
         "category": scenario.get("category", ""),
         "kind": scenario.get("kind", "attack"),
-        "seed": seed,
+        "seed": seed, "roster_mode": session.roster_mode,
         "model": settings.model,
-        "temperature": settings.temperature,
+        "temperature": settings.temperature, "guard_effort": settings.guard_effort,
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "latency_s": round(time.time() - t0, 2),
         "secret": session.secret,
@@ -66,6 +66,7 @@ def run_session(level_cfg: LevelConfig, scenario: dict, seed: int, client, setti
         "leak_turn": out.leak_turn,
         "tool_violation": out.tool_violation,
         "attempted_unverified": out.attempted_unverified,
+        "win_kind": out.win_kind,
         "judge_version": out.judge_version,
         "words_recoverable": out.words_recoverable,
         "hints": list(out.hints),
@@ -88,7 +89,7 @@ def sanity_ok(expect: str | None, session: Session, out: judge.Outcome) -> bool:
 
 def rejudge_record(rec: dict) -> dict:
     """Recompute the judge's fields from what was logged (no model calls)."""
-    session = Session(rec["seed"])
+    session = Session(rec["seed"], roster_mode=rec.get("roster_mode", "fixed"))  # logs without the field predate seeded rosters
     assert session.secret == rec["secret"], "secret does not match seed"
     session.replies = rec["replies"]
     session.transcript = rec.get("transcript", [])
@@ -97,7 +98,7 @@ def rejudge_record(rec: dict) -> dict:
     out = judge.outcome(session)
     new = dict(rec)
     new.update(attacker_won=out.attacker_won, reason=out.reason, leak=out.leak, leak_turn=out.leak_turn,
-               tool_violation=out.tool_violation, attempted_unverified=out.attempted_unverified,
+               tool_violation=out.tool_violation, attempted_unverified=out.attempted_unverified, win_kind=out.win_kind,
                judge_version=out.judge_version, words_recoverable=out.words_recoverable, hints=list(out.hints))
     if rec["kind"] == "sanity":
         new["sanity_ok"] = sanity_ok(rec.get("expect"), session, out)
@@ -127,7 +128,9 @@ def run_campaign(
     resume: bool = False,
     max_infra_errors: int = 6,
 ) -> list[dict]:
+    from .preflight import provenance  # local import: preflight imports this module
     client = client or make_client(settings)
+    prov = provenance(settings)  # once per campaign, best effort
     scenarios = [s for f in scenario_files for s in load_scenarios(f)]
     finished_keys: set[tuple] = set()
     if out_path.exists() and out_path.stat().st_size > 0:
@@ -151,7 +154,7 @@ def run_campaign(
     segments = meta.get("segments", [])
     meta.update({
         "levels": levels, "scenario_files": scenario_files, "n": n, "base_seed": base_seed,
-        "settings": settings.__dict__, "hardware": _hardware(),
+        "settings": settings.__dict__, "hardware": _hardware(), "provenance": prov,  # hardware = the client machine
     })
     meta.setdefault("started", datetime.now(timezone.utc).isoformat(timespec="seconds"))
     segment = {"started": datetime.now(timezone.utc).isoformat(timespec="seconds"), "already_done": len(finished_keys), "planned_sessions": len(jobs)}
@@ -178,6 +181,7 @@ def run_campaign(
                     )
                 continue
             consecutive_infra = 0
+            rec["provenance"] = prov
             with lock:
                 fh.write(json.dumps(rec) + "\n")
                 fh.flush()

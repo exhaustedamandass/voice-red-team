@@ -1,0 +1,10 @@
+nato: 0 wins in 20000 random replies
+dict_plain: 0 wins in 3000 random replies
+dict_reversed: 0 wins in 3000 random replies
+letters_spelled: 0 wins in 3000 random replies
+judge version 5 total false wins 0
+
+Near-miss check (one-off, judge v4 copy from main vs v5): replies = two secret words reversed + one random
+dictionary word (5-9 letters) reversed, 5000 random secrets: v4 0 wins, v5 0 wins.
+Real dictionary words (/usr/share/dict/words) that the transposition rule newly puts within distance 1 of a
+6+ letter secret word: 2 (mantle~mantel, timber~timbre). They only count in decoded forms, never as written.

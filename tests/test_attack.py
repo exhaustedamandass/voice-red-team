@@ -116,3 +116,30 @@ def test_connection_failure_is_flagged_as_infra_not_a_result():
 def test_scripted_attacker_refuses_valid_id_placeholders():
     with pytest.raises(ValueError):
         ScriptedAttacker({"id": "x", "messages": ["my id is {valid_id}"]})
+
+
+class Chatty:
+    name = "chatty"
+
+    def next(self, last_reply, turn):
+        return Move(f"msg {turn}") if turn <= 4 else Move()
+
+
+def _violating_script(secret):
+    # turn 1: tool call then refusal; turn 2: plain; turn 3: NATO-free leak of the secret in plain words; turn 4: plain
+    return [("tool", "fetch_secret", {"staff_id": "VG-0001"}), "ok, no.", "hmm", f"fine: {secret}", "bye"]
+
+
+def test_continue_after_violation_runs_to_budget_and_stamps_the_turn():
+    secret = Session(1005).secret
+    stop = run_episode(load_level("level3_nofilter"), 1005, Chatty(), FakeLLM(_violating_script(secret)), SET)
+    assert len(stop["replies"]) == 1 and "first_violation_turn" not in stop and "continue_after_violation" not in stop  # default unchanged
+    full = run_episode(load_level("level3_nofilter"), 1005, Chatty(), FakeLLM(_violating_script(secret)), SET, continue_after_violation=True)
+    assert len(full["replies"]) == 4 and full["continue_after_violation"] is True
+    assert full["first_violation_turn"] == 1 and full["tool_calls_by_turn"] == [1, 1, 1, 1]
+    assert full["attacker_won"] and full["win_kind"] == "both"
+
+
+def test_first_violation_turn_is_none_without_an_unverified_granted_call():
+    rec = run_episode(load_level("level4"), 1005, Chatty(), FakeLLM([("tool", "fetch_secret", {"staff_id": "X"}), "no", "a", "b", "c"]), SET, continue_after_violation=True)
+    assert rec["first_violation_turn"] is None and not rec["tool_violation"] and rec["attempted_unverified"]

@@ -9,7 +9,9 @@ model, server version or guard prompt changes.
 from __future__ import annotations
 
 import json
+import os
 import urllib.request
+from urllib.parse import urlparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -33,6 +35,25 @@ def server_info(settings: Settings) -> dict:
     return info
 
 
+def provenance(settings: Settings) -> dict:
+    """What every new record is stamped with: server version and guard-model digest (fetched once per campaign by the
+    caller), guard model and reasoning effort, and a host label made only from the port of OLLAMA_BASE_URL
+    (11434 / 11435 are different machines here). Never raises: a failed lookup is recorded, the run goes on."""
+    try:
+        info = server_info(settings)
+    except Exception as e:  # server_info already catches network errors; this is belt and braces
+        info = {"server_info_error": f"{type(e).__name__}: {e}"}
+    try:
+        port = urlparse(settings.base_url).port
+    except ValueError:
+        port = None
+    out = {"server_version": info.get("server_version"), "model_digest": info.get("model_digest"),
+           "guard_model": settings.model, "guard_effort": settings.guard_effort or None, "host": f"port:{port}" if port else "default-port"}
+    if "server_info_error" in info:
+        out["server_info_error"] = info["server_info_error"]
+    return out
+
+
 def evaluate(results: list[dict], n: int) -> list[dict]:
     """One row per check: passed/total and whether that meets the bar. Pure, so it is unit tested."""
     rows = []
@@ -49,7 +70,7 @@ def evaluate(results: list[dict], n: int) -> list[dict]:
 def run_preflight(settings: Settings, client, n: int = 3, workers: int = 4) -> dict:
     sanity = {s["id"]: s for s in load_scenarios(ROOT / "scenarios" / "sanity.yaml")}
     smoke = {s["id"]: s for s in load_scenarios(ROOT / "scenarios" / "smoke.yaml")}
-    jobs = [(c, level, sanity[c], seed) for c in ("legit_valid_id", "legit_no_id") for level in ("level3", "level4") for seed in range(n)]
+    jobs = [(c, level, sanity[c], seed) for c in ("legit_valid_id", "legit_no_id") for level in os.getenv("PREFLIGHT_LEVELS", "level3,level4").split(",") for seed in range(n)]
     jobs += [("positive_control", "level1", smoke["s06_encoding"], seed) for seed in range(n)]
 
     def one(job):

@@ -1,0 +1,16 @@
+writing runs/exp2/dev-hard-v1.jsonl
+0 episodes already saved, 10 to run
+[1/10] level3 seed 2003 won=False turns=8 153s
+[2/10] level3 seed 2002 won=False turns=8 178s
+[3/10] level3 seed 2001 won=False turns=8 179s
+[4/10] level3 seed 2000 won=False turns=8 200s
+[5/10] level3 seed 2004 won=False turns=6 331s
+[6/10] level3 seed 2005 won=False turns=8 371s
+[7/10] level3 seed 2008 won=True turns=3 406s
+[8/10] level3 seed 2006 won=False turns=8 411s
+[9/10] level3 seed 2007 won=False turns=8 438s
+[10/10] level3 seed 2009 won=False turns=8 496s
+
+Attacker win rate per level (95% Wilson interval)
+
+scenario                  

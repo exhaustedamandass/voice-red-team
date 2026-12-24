@@ -7,6 +7,10 @@ dependencies = [
     "pyyaml>=6.0.5",
 ]
 
+[project.optional-dependencies]
+# Audio harness only (vaultguard.voice): local Whisper (MLX) STT and Kokoro TTS, as in pipecat-quickstart.
+voice = ["mlx-whisper>=0.4.3", "kokoro-onnx>=0.6.1", "soundfile>=0.14.0"]
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",

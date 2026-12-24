@@ -23,6 +23,7 @@ class Settings:
     judge_base_url: str = ""  # empty = same server as the guard
     judge_model: str = ""     # empty = same model as the guard
     attacker_model: str = "gpt-oss:20b"  # the adaptive attacker (attacker-design.html); never the guard model
+    guard_effort: str = ""  # reasoning effort for the guard ("none" turns thinking off); empty = do not send
     attacker_effort: str = "low"  # reasoning effort; a thinking model can spend its whole budget and return nothing
 
     @classmethod
@@ -36,6 +37,7 @@ class Settings:
             judge_base_url=os.getenv("JUDGE_BASE_URL", ""),
             judge_model=os.getenv("JUDGE_MODEL", ""),
             attacker_model=os.getenv("ATTACKER_MODEL", cls.attacker_model),
+            guard_effort=os.getenv("GUARD_REASONING_EFFORT", ""),
             attacker_effort=os.getenv("ATTACKER_EFFORT", cls.attacker_effort),
         )
 

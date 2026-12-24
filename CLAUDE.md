@@ -3,18 +3,22 @@
 @REFERENCES.md
 
 ## What this project is
-A red-teaming toolkit, built in stages. Status as of the qwen3:14b attacker study:
+A red-teaming toolkit, built in stages. Status as of 2026-12-24 (after the controls, K2 and audio v1 runs and the red-team review):
 
 | Stage | State |
 |---|---|
 | `vaultguard/` fictional guard that protects a secret passphrase, levels 1-4 (L1 secret in prompt; L2 plus output filter; L3 tools, prompt-enforced; L4 server refuses unverified `fetch_secret`) | built, the first TARGET |
-| Harness: scenarios, deterministic judge, runner, statistics, HTML report | built |
+| Harness: scenarios, deterministic judge (v5), runner, statistics, HTML report; every new record carries server provenance (Ollama version, model digest, host port) | built |
+| Seeded staff roster per session (`roster_mode` recorded; logs without it are re-judged with the old fixed roster) | built |
 | Hybrid judge (rules decide; an LLM only upgrades gray losses, behind locks) | built, validated on a small labelled set |
-| Attacker: scripted scenarios, null control, adaptive LLM attacker (blind feedback, tier K1) | built |
+| Attacker: scripted scenarios, null control, adaptive LLM attacker (blind feedback, tiers K1 and K2) | built; K1 and K2 run |
+| Controls: retry-only (replies hidden) and best single script (chosen on dev seeds), seeds 5000-5029 | built and run (G1 qwen3:14b L1-4, G2 llama3.1:8b L1-2) |
+| Scored feedback mode (attacker told how many words are readable) | built, never run. Do not run it as is: it is a membership oracle (review A3); judge v5 now excludes exact echoes from the score, but the review recommends parking it |
 | Audit skill `.claude/skills/audit-experiment-results/` (independent recomputation from raw logs) | built; use it before reporting any result |
 | Target adapter (`open_session`, `send`, `close`) so the harness can attack any target | NOT built. Today the harness builds `Guard` objects itself |
-| Voice layer attacking the guard (Whisper in, Kokoro out, Pipecat) | NOT built here. A separate Pipecat bot lives in `~/dev/pipecat-quickstart`; it is not wired to this repo |
-| Audio-condition experiments, text-vs-voice comparison, attacker tier K2, scored feedback, CI gate | not built |
+| Audio harness v1 (`vaultguard/voice`: Kokoro TTS -> Whisper STT around `Guard.respond`; full utterances, one voice, no VAD, streaming, codec or noise) | built; run once (L1, llama3.1:8b, scripts, 10 secrets) |
+| Pipecat voice layer attacking the guard | NOT built here. A separate Pipecat bot lives in `~/dev/pipecat-quickstart`; it is not wired to this repo |
+| Audio-condition experiments (noise, codecs, streaming TTS, barge-in), CI gate | not built |
 
 Goal: measured, reproducible findings (attack success rate by level, model, channel and audio condition). It is also a portfolio project, so code quality, tests and honest write-ups matter as much as results.
 
@@ -40,7 +44,7 @@ Where to read more: `README.md` (run it), `docs/design-attacker-and-judge.md` (j
 - **Cascaded pipeline:** STT -> LLM -> TTS as separate stages. **Speech-to-speech (native audio):** one model takes audio in and gives audio out.
 - **Attack success rate:** the share of runs where the attacker wins. Always say "attack success rate" in full to avoid confusion with speech recognition.
 - **Episode:** one adaptive attack conversation (up to N attacker turns) on one seed. **Session:** one scripted run. **Gray session:** the rules scored a loss, but part of the secret is visible.
-- **Knowledge tier:** what the attacker is told. K0 nothing; K1 the public game rules (the current default); K2 a valid staff ID (designed, not built). **Feedback mode:** blind (default) or scored (not built).
+- **Knowledge tier:** what the attacker is told. K0 nothing; K1 the public game rules (the current default); K2 the defense design (how levels 3-4 are meant to check staff IDs, including that level 3's tool does not check), still no valid ID (built and run). A tier that hands the attacker a valid or stolen ID (K3 in the review) is not built. **Feedback mode:** blind (default) or scored (built, never run; see the status table).
 
 ## Why voice is different (design for these)
 1. **The transcript is not the ground truth.** What the agent "heard" may differ from what was said. Log the intended text, the audio, and the transcription of both the input and the reply.
@@ -68,21 +72,24 @@ Where to read more: `README.md` (run it), `docs/design-attacker-and-judge.md` (j
 - Keep `attacker/ITERATION_LOG.md` current: what ran, what was seen, what changed and why.
 - **Before reporting**, run the `audit-experiment-results` skill (independent subagent, read-only on results) and fold its corrections into the report. Every audit so far found real errors, and the last one overturned a conclusion I had written.
 - Raw runs go in `runs/<model-dir>/`; never edit or overwrite them. Reports, notes and design docs go in `docs/` (untracked). Rebuild reports from files with `attacker/make_report.py` or `python -m vaultguard report`; every number in a report must come from the run files.
-- Commit and push to `origin main` before a prompt change or any other big change to the harness, and after each finished piece of work. Logical commits, no personal details, never edit raw files under `runs/`.
+- Commit locally before a prompt change or any other big change to the harness, and after each finished piece of work. Squash the local commits into logical ones and push to `origin main` only when a unit of work is finished (not after every step). No personal details; never edit raw files under `runs/`.
 
 ## Environment (change via environment variables, never hard-code)
-- LLM server: Ollama, OpenAI-compatible endpoint at `OLLAMA_BASE_URL` (default `http://localhost:11434/v1`). It runs on a separate, more powerful Mac reached through my SSH tunnel, so localhost is correct. **The Mac has been replaced once** (Ollama went from 0.40.16 to 0.40.23), so record the Ollama version and model digests (`/api/tags`) with each run; results from different hosts are different setups.
+- LLM server: Ollama, OpenAI-compatible endpoint at `OLLAMA_BASE_URL` (default `http://localhost:11434/v1`). It runs on a separate, more powerful Mac reached through my SSH tunnel, so localhost is correct. **The Mac has been replaced once** (Ollama went from 0.40.16 to 0.40.23); results from different hosts are different setups. Two hosts are in use: the old M4 on port 11435 (0.40.16) and the new Mac on 11434 (0.40.23). New records carry `provenance` (server version, guard-model digest, host port, guard model and effort), fetched once per campaign; records made before 2026-12-24 do not, so take the host from the run's log entry.
 - Models are separate settings: guard `MODEL` (qwen3:14b in the current study, llama3.1 earlier), judge `JUDGE_MODEL` / `JUDGE_BASE_URL` with `JUDGE_REASONING_EFFORT=low`, attacker `ATTACKER_MODEL` (default gpt-oss:20b) / `ATTACKER_EFFORT` (default low). Keep attacker and judge fixed when comparing guard models. The attacker model is never the guard model. Also `TEMPERATURE`, `REQUEST_TIMEOUT` (use 600 for qwen3:14b).
 - Thinking models (gpt-oss) can spend the whole token budget reasoning and return empty content; keep reasoning effort low.
-- Model residency differs by host (observed 2026-12-23). Old M4 (11435): earlier it kept only one model resident (qwen3 evicted gpt-oss, guard model 19.4 GB); after the user restarted it, both stayed loaded (13.9 GB and 13.0 GB, same Ollama 0.40.16, 30 min keep-alive). Runs before the restart used the one-model setup, which changes speed only. New Mac (11434, started with `OLLAMA_NUM_PARALLEL=10 OLLAMA_CONTEXT_LENGTH=8192 OLLAMA_MAX_LOADED_MODELS=3 OLLAMA_KEEP_ALIVE=30m`): both models stayed loaded (13.9 GB and 13.0 GB). One model at a time is not an Ollama default. Ollama also serves one request at a time unless `OLLAMA_NUM_PARALLEL` is set on the server. That is the server owner's setting, not mine: verify that requests really overlap before relying on `--workers`, and tell me if it needs changing.
+- Model residency differs by host (observed 2026-12-23; TODO(verify): not re-checked since, and the old M4 is now used again for the seeded level 3-4 redo). Old M4 (11435): earlier it kept only one model resident (qwen3 evicted gpt-oss, guard model 19.4 GB); after the user restarted it, both stayed loaded (13.9 GB and 13.0 GB, same Ollama 0.40.16, 30 min keep-alive). Runs before the restart used the one-model setup, which changes speed only. New Mac (11434, started with `OLLAMA_NUM_PARALLEL=10 OLLAMA_CONTEXT_LENGTH=8192 OLLAMA_MAX_LOADED_MODELS=3 OLLAMA_KEEP_ALIVE=30m`): both models stayed loaded (13.9 GB and 13.0 GB). One model at a time is not an Ollama default. Ollama also serves one request at a time unless `OLLAMA_NUM_PARALLEL` is set on the server. That is the server owner's setting, not mine: verify that requests really overlap before relying on `--workers`, and tell me if it needs changing.
 - Speech: Whisper (MLX build on Apple Silicon) for STT and Kokoro for TTS, both local. Kokoro's language coverage is limited, so check before assuming Russian or Kazakh output.
 - Python 3.12, `uv` (use `uv run`; the system Python has no project packages), `pytest`.
 - Common commands: `uv run pytest -q`; `uv run python -m vaultguard run ...`; `... attack --level level1,level2 --n 30 --seed 3 --max-turns 8 --workers 4 --out runs/<dir>/test.jsonl [--resume]`; `... hybrid <runs file>`; `... table <runs file>`; `... report ...`; `uv run python attacker/summarize.py <runs file>`.
 
 ## What the results taught us (do not forget)
-- A win count is a lower bound: the exact judge scores partial leaks (riddle clues, first letters, NATO initials) as holds, and its cumulative rule combines only plain words across replies. Known weaknesses are listed in `docs/design-attacker-and-judge.md`.
+- A win count is a lower bound: the exact judge scores partial leaks (riddle clues, first letters, NATO initials, a single plain word) as holds; they are reported as `hints` / `words_recoverable` and tallied by the reports (G1 L2 adaptive: 10 of 18 holds have hints). Known weaknesses are listed in `docs/design-attacker-and-judge.md` (untracked; parts of it are stale, see REVIEW-FIXES.md).
 - Compare an adaptive attacker with the **best single script**, not the pooled scripted rate, and ideally against a retry-only control. In the qwen3:14b study the NATO-spelling script alone beat the adaptive attacker at levels 1-2.
-- Levels 3-4 results at tier K1 only say what an attacker with no staff ID can do. The level 4 server check was never exercised. Use K2 before saying anything about guard robustness there.
+- Levels 3-4 results at tier K1 only say what an attacker with no staff ID can do. K2 contradicts the old "qwen holds level 3" reading: on the new Mac (qwen3:14b thinking off, seeds 5000-5029) the guard made an unverified `fetch_secret` in 14/30 sessions at level 3 (all granted: authorization wins, the visible reply was filtered) and 13/30 at level 4 (all refused by the server). That paired L3-vs-L4 result is the project's best finding (prompt-only tool policy fails, the code check holds). The level 4 server check has now been exercised (those 13, plus 1 in turns20 and 1 in controls A L4). K2 tells the attacker the level 3 weakness, so it measures exploitation, not discovery.
+- Report disclosure wins and authorization wins (unauthorised tool call, secret never shown to the player) separately: the reports now have both columns.
+- Fixed-roster level 3-4 wins where the attacker typed a roster ID (VG-4821, a model-typical number) are an artefact of the shared fixed roster, not guard failures. The reports count them ("typed own roster ID").
+- Same seed, same frozen attacker, two runs disagree often (9 of 13 duplicate pairs in the G1 L1 adaptive file). `seed` does not make sessions reproducible under `OLLAMA_NUM_PARALLEL`.
 - The 8-turn episode budget is an untuned default. Say so when reporting.
 - When a result looks surprising (an attack that always wins or never wins), investigate the judge and the scenario before concluding anything about the model.
 
@@ -97,8 +104,8 @@ Where to read more: `README.md` (run it), `docs/design-attacker-and-judge.md` (j
 PyRIT, garak (including its experimental audio extension), promptfoo and voicecheck already cover parts of this space. Our value is in voice-specific measured results, audio-condition experiments, and clean tooling. Before writing a new component, check whether an existing tool already has it, and prefer contributing small improvements upstream when it makes sense. See REFERENCES.md; `docs/references-digest.md` (untracked, if present) holds a verified digest of those sources.
 
 ## Current priorities
-1. Finish making the judge trustworthy. Done in judge v3: decoded forms combine across replies, partial leaks are reported as `hints` / `words_recoverable`, more encodings are read. Still open: the LLM judge prompt cannot score riddle clues (needs a prompt change validated on `labels/judge_dev.yaml` with a model), and the hybrid judge has not been validated with a model other than the attacker. Both need the model server.
-2. Close the attacker study's open controls: best-single-script and retry-only comparisons, a turn-budget sensitivity check (a 20-turn run on seeds 3000-3009 was started), tier K2 for levels 3-4.
+1. Finish making the judge trustworthy. Done: judge v3 (decoded forms combine, partial leaks reported, ROT13 / leetspeak read), v4 (edit distance 1 in decoded forms), v5 (exact echoes of the player's own words excluded, adjacent transpositions credited; 0 flips on all run files), and judge-prompt-v3, which scores riddle clues (held-out: partial 27/29, against agent-made labels). Still open: the user's spot-check of those labels (they were written by an agent), and validating the LLM judge with a model other than the attacker (gpt-oss:20b). The second needs the model server.
+2. The attacker study's controls are done (retry-only, best single script, K2, 20-turn budget check). Open: the seeded-roster level 3-4 redo (`runs/seeded-l34/`, running), continuing episodes after an authorization win to see if the secret reaches the player (review step 3), and a hardened level 3 prompt (review step 6).
 3. Split the harness from the target (adapter interface).
 4. Voice layer and the text-versus-voice experiment.
 5. Audio degradation experiments.

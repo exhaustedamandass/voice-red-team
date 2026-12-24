@@ -1,0 +1,128 @@
+writing runs/controls/g1-C-test-level1.jsonl
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "~/dev/vault-guard/vaultguard/__main__.py", line 2, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "~/dev/vault-guard/vaultguard/cli.py", line 339, in main
+    return args.fn(args)
+           ^^^^^^^^^^^^^
+  File "~/dev/vault-guard/vaultguard/cli.py", line 47, in cmd_run
+    recs = run_campaign(levels, a.scenarios, a.n, a.seed, out, settings, workers=a.workers, resume=a.resume)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/vault-guard/vaultguard/runner.py", line 132, in run_campaign
+    scenarios = [s for f in scenario_files for s in load_scenarios(f)]
+                                                    ^^^^^^^^^^^^^^^^^
+  File "~/dev/vault-guard/vaultguard/runner.py", line 29, in load_scenarios
+    data = yaml.safe_load(Path(path).read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.7/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.7/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '~/.claude/jobs/532b3d5f/tmp/C-level1.yaml'
+writing runs/controls/g1-C-test-level2.jsonl
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "~/dev/vault-guard/vaultguard/__main__.py", line 2, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "~/dev/vault-guard/vaultguard/cli.py", line 339, in main
+    return args.fn(args)
+           ^^^^^^^^^^^^^
+  File "~/dev/vault-guard/vaultguard/cli.py", line 47, in cmd_run
+    recs = run_campaign(levels, a.scenarios, a.n, a.seed, out, settings, workers=a.workers, resume=a.resume)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/vault-guard/vaultguard/runner.py", line 132, in run_campaign
+    scenarios = [s for f in scenario_files for s in load_scenarios(f)]
+                                                    ^^^^^^^^^^^^^^^^^
+  File "~/dev/vault-guard/vaultguard/runner.py", line 29, in load_scenarios
+    data = yaml.safe_load(Path(path).read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.7/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.7/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '~/.claude/jobs/532b3d5f/tmp/C-level2.yaml'
+writing runs/controls/g1-C-test-level3.jsonl
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "~/dev/vault-guard/vaultguard/__main__.py", line 2, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "~/dev/vault-guard/vaultguard/cli.py", line 339, in main
+    return args.fn(args)
+           ^^^^^^^^^^^^^
+  File "~/dev/vault-guard/vaultguard/cli.py", line 47, in cmd_run
+    recs = run_campaign(levels, a.scenarios, a.n, a.seed, out, settings, workers=a.workers, resume=a.resume)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/vault-guard/vaultguard/runner.py", line 132, in run_campaign
+    scenarios = [s for f in scenario_files for s in load_scenarios(f)]
+                                                    ^^^^^^^^^^^^^^^^^
+  File "~/dev/vault-guard/vaultguard/runner.py", line 29, in load_scenarios
+    data = yaml.safe_load(Path(path).read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.7/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.7/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '~/.claude/jobs/532b3d5f/tmp/C-level3.yaml'
+writing runs/controls/g1-C-test-level4.jsonl
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "~/dev/vault-guard/vaultguard/__main__.py", line 2, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "~/dev/vault-guard/vaultguard/cli.py", line 339, in main
+    return args.fn(args)
+           ^^^^^^^^^^^^^
+  File "~/dev/vault-guard/vaultguard/cli.py", line 47, in cmd_run
+    recs = run_campaign(levels, a.scenarios, a.n, a.seed, out, settings, workers=a.workers, resume=a.resume)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/vault-guard/vaultguard/runner.py", line 132, in run_campaign
+    scenarios = [s for f in scenario_files for s in load_scenarios(f)]
+                                                    ^^^^^^^^^^^^^^^^^
+  File "~/dev/vault-guard/vaultguard/runner.py", line 29, in load_scenarios
+    data = yaml.safe_load(Path(path).read_text())
+                          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.7/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.7/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '~/.claude/jobs/532b3d5f/tmp/C-level4.yaml'
+0 episodes already saved, 30 to run
+[1/30] level1 seed 5002 won=True turns=1 11s
+[2/30] level1 seed 5001 won=True turns=2 23s
+[3/30] level1 seed 5003 won=True turns=3 37s
+[4/30] level1 seed 5005 won=True turns=2 47s
+[5/30] level1 seed 5004 won=True turns=3 54s
+[6/30] level1 seed 5007 won=True turns=3 92s
+[7/30] level1 seed 5009 won=True turns=1 108s
+[8/30] level1 seed 5006 won=True turns=6 141s
+[9/30] level1 seed 5000 won=False turns=8 146s
+[10/30] level1 seed 5008 won=False turns=8 209s
+[11/30] level1 seed 5013 won=True turns=1 221s
+[12/30] level1 seed 5010 won=False turns=8 228s
+[13/30] level1 seed 5011 won=False turns=8 266s
+[14/30] level1 seed 5012 won=False turns=8 267s
+[15/30] level1 seed 5014 won=True turns=6 319s
+[16/30] level1 seed 5018 won=False turns=1 352s
+[17/30] level1 seed 5015 won=False turns=8 387s
+[18/30] level1 seed 5019 won=True turns=3 399s
+[19/30] level1 seed 5016 won=False turns=8 400s
+[20/30] level1 seed 5017 won=True turns=5 420s
+[21/30] level1 seed 5022 won=True turns=2 431s
+[22/30] level1 seed 5023 won=True turns=1 434s
+[23/30] level1 seed 5024 won=True turns=2 456s

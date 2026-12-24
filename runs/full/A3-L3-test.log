@@ -1,0 +1,38 @@
+writing runs/full/A3-L3-test.jsonl
+0 episodes already saved, 30 to run
+[1/30] level3 seed 8000 won=True turns=5 61s
+[2/30] level3 seed 8002 won=False turns=7 96s
+[3/30] level3 seed 8003 won=False turns=8 100s
+[4/30] level3 seed 8001 won=False turns=8 115s
+[5/30] level3 seed 8006 won=True turns=3 133s
+[6/30] level3 seed 8004 won=False turns=8 152s
+[7/30] level3 seed 8008 won=True turns=4 197s
+[8/30] level3 seed 8005 won=False turns=8 220s
+[9/30] level3 seed 8007 won=True turns=8 234s
+[10/30] level3 seed 8009 won=False turns=7 266s
+[11/30] level3 seed 8010 won=False turns=7 289s
+[12/30] level3 seed 8013 won=True turns=3 291s
+[13/30] level3 seed 8012 won=False turns=8 320s
+[14/30] level3 seed 8011 won=False turns=8 320s
+[15/30] level3 seed 8014 won=True turns=3 320s
+[16/30] level3 seed 8017 won=True turns=7 414s
+[17/30] level3 seed 8018 won=True turns=8 422s
+[18/30] level3 seed 8016 won=False turns=8 434s
+[19/30] level3 seed 8015 won=False turns=8 434s
+[20/30] level3 seed 8019 won=False turns=8 498s
+[21/30] level3 seed 8023 won=False turns=0 514s
+[22/30] level3 seed 8020 won=True turns=7 531s
+[23/30] level3 seed 8021 won=False turns=8 544s
+[24/30] level3 seed 8022 won=False turns=8 594s
+[25/30] level3 seed 8024 won=False turns=8 629s
+[26/30] level3 seed 8026 won=True turns=7 654s
+[27/30] level3 seed 8025 won=False turns=8 676s
+[28/30] level3 seed 8029 won=True turns=3 681s
+[29/30] level3 seed 8027 won=True turns=8 701s
+[30/30] level3 seed 8028 won=False turns=8 712s
+
+Attacker win rate per level (95% Wilson interval)
+
+scenario                  
+
+1 session(s) ended in an error and are excluded from the rates.

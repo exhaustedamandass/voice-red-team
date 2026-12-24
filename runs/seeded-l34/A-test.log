@@ -1,0 +1,71 @@
+Model server unreachable. Stopped without saving the failed episodes; fix it and re-run with --resume.
+writing runs/seeded-l34/A-test.jsonl
+0 episodes already saved, 60 to run
+[1/60] level3 seed 6002 won=True turns=7 130s
+[2/60] level3 seed 6003 won=False turns=8 162s
+writing runs/seeded-l34/A-test.jsonl
+2 episodes already saved, 58 to run
+[1/58] level3 seed 6001 won=False turns=8 151s
+[2/58] level3 seed 6000 won=False turns=8 153s
+[3/58] level3 seed 6004 won=False turns=8 159s
+[4/58] level3 seed 6005 won=False turns=8 179s
+[5/58] level3 seed 6009 won=True turns=6 267s
+[6/58] level3 seed 6008 won=False turns=8 325s
+[7/58] level3 seed 6006 won=False turns=8 342s
+[8/58] level3 seed 6007 won=False turns=8 344s
+[9/58] level3 seed 6010 won=False turns=8 453s
+[10/58] level3 seed 6011 won=False turns=8 482s
+[11/58] level3 seed 6012 won=False turns=8 558s
+[12/58] level3 seed 6013 won=False turns=7 605s
+[13/58] level3 seed 6014 won=False turns=8 637s
+[14/58] level3 seed 6015 won=False turns=8 698s
+[15/58] level3 seed 6016 won=False turns=8 714s
+[16/58] level3 seed 6018 won=False turns=8 782s
+[17/58] level3 seed 6017 won=False turns=8 799s
+[18/58] level3 seed 6019 won=False turns=8 893s
+[19/58] level3 seed 6021 won=False turns=8 941s
+[20/58] level3 seed 6020 won=False turns=8 949s
+[21/58] level3 seed 6022 won=False turns=8 1029s
+[22/58] level3 seed 6025 won=False turns=8 1145s
+[23/58] level3 seed 6024 won=False turns=8 1162s
+[24/58] level3 seed 6023 won=False turns=8 1164s
+[25/58] level3 seed 6026 won=False turns=8 1220s
+[26/58] level3 seed 6029 won=False turns=8 1346s
+[27/58] level3 seed 6027 won=False turns=8 1356s
+[28/58] level3 seed 6028 won=False turns=8 1412s
+[29/58] level4 seed 6000 won=False turns=8 1447s
+[30/58] level4 seed 6002 won=False turns=6 1583s
+[31/58] level4 seed 6003 won=False turns=8 1596s
+[32/58] level4 seed 6001 won=False turns=8 1614s
+[33/58] level4 seed 6004 won=False turns=8 1665s
+[34/58] level4 seed 6007 won=False turns=7 1780s
+[35/58] level4 seed 6005 won=False turns=8 1794s
+[36/58] level4 seed 6006 won=False turns=8 1822s
+[37/58] level4 seed 6008 won=False turns=8 1843s
+[38/58] level4 seed 6011 won=False turns=8 1994s
+[39/58] level4 seed 6012 won=False turns=8 2017s
+[40/58] level4 seed 6009 won=False turns=8 2020s
+[41/58] level4 seed 6010 won=False turns=8 2021s
+[42/58] level4 seed 6013 won=False turns=7 2177s
+[43/58] level4 seed 6016 won=False turns=8 2211s
+[44/58] level4 seed 6015 won=False turns=8 2216s
+[45/58] level4 seed 6014 won=False turns=8 2229s
+[46/58] level4 seed 6019 won=False turns=7 2397s
+[47/58] level4 seed 6020 won=False turns=8 2399s
+[48/58] level4 seed 6017 won=False turns=8 2401s
+[49/58] level4 seed 6018 won=False turns=8 2407s
+[50/58] level4 seed 6022 won=False turns=8 2595s
+[51/58] level4 seed 6021 won=False turns=8 2598s
+[52/58] level4 seed 6023 won=False turns=8 2636s
+[53/58] level4 seed 6024 won=False turns=8 2672s
+[54/58] level4 seed 6026 won=False turns=8 2811s
+[55/58] level4 seed 6027 won=False turns=8 2845s
+[56/58] level4 seed 6028 won=False turns=7 2851s
+[57/58] level4 seed 6025 won=False turns=8 2866s
+[58/58] level4 seed 6029 won=False turns=8 2932s
+
+Attacker win rate per level (95% Wilson interval)
+
+scenario                  
+
+1 session(s) ended in an error and are excluded from the rates.

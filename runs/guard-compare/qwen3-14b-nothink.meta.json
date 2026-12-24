@@ -1,0 +1,45 @@
+{
+  "levels": [
+    "level1",
+    "level2",
+    "level3",
+    "level4"
+  ],
+  "scenario_files": [
+    "~/dev/vault-guard/scenarios/smoke.yaml"
+  ],
+  "n": 10,
+  "base_seed": 1,
+  "settings": {
+    "base_url": "http://localhost:11434/v1",
+    "model": "qwen3:14b",
+    "temperature": 0.7,
+    "max_tool_rounds": 4,
+    "request_timeout": 600.0,
+    "parse_inline_tool_calls": true,
+    "judge_base_url": "",
+    "judge_model": "",
+    "attacker_model": "gpt-oss:20b",
+    "guard_effort": "none",
+    "attacker_effort": "low"
+  },
+  "hardware": {
+    "platform": "macOS-26.4.1-arm64-arm-64bit",
+    "python": "3.12.7",
+    "cpu": "Apple M1",
+    "memory_gb": 16
+  },
+  "started": "2026-12-23T20:56:46+00:00",
+  "segments": [
+    {
+      "started": "2026-12-23T20:56:46+00:00",
+      "already_done": 0,
+      "planned_sessions": 400,
+      "finished": "2026-12-23T21:04:55+00:00",
+      "elapsed_s": 489
+    }
+  ],
+  "finished": "2026-12-23T21:04:55+00:00",
+  "elapsed_s": 489,
+  "planned_sessions": 400
+}

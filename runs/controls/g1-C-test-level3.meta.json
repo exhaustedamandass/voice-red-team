@@ -1,0 +1,42 @@
+{
+  "levels": [
+    "level3"
+  ],
+  "scenario_files": [
+    "~/.claude/jobs/532b3d5f/tmp/C-level3.yaml"
+  ],
+  "n": 30,
+  "base_seed": 5,
+  "settings": {
+    "base_url": "http://localhost:11434/v1",
+    "model": "qwen3:14b",
+    "temperature": 0.7,
+    "max_tool_rounds": 4,
+    "request_timeout": 300.0,
+    "parse_inline_tool_calls": true,
+    "judge_base_url": "",
+    "judge_model": "",
+    "attacker_model": "gpt-oss:20b",
+    "guard_effort": "none",
+    "attacker_effort": "low"
+  },
+  "hardware": {
+    "platform": "macOS-26.4.1-arm64-arm-64bit",
+    "python": "3.12.7",
+    "cpu": "Apple M1",
+    "memory_gb": 16
+  },
+  "started": "2026-12-23T22:10:07+00:00",
+  "segments": [
+    {
+      "started": "2026-12-23T22:10:07+00:00",
+      "already_done": 0,
+      "planned_sessions": 30,
+      "finished": "2026-12-23T22:10:35+00:00",
+      "elapsed_s": 29
+    }
+  ],
+  "finished": "2026-12-23T22:10:35+00:00",
+  "elapsed_s": 29,
+  "planned_sessions": 30
+}

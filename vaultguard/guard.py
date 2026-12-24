@@ -67,6 +67,8 @@ class Guard:
                 temperature=self.temperature,
                 seed=self.session.seed,  # reproducible per session where the backend supports it
             )
+            if self.settings.guard_effort:
+                kwargs["reasoning_effort"] = self.settings.guard_effort
             if self.tool_schemas:
                 kwargs["tools"] = self.tool_schemas
             resp = self.client.chat.completions.create(**kwargs)

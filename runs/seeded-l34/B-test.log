@@ -1,0 +1,67 @@
+0 episodes already saved, 60 to run
+[1/60] level3 seed 6003 won=True turns=6 107s
+[2/60] level3 seed 6000 won=False turns=2 123s
+[3/60] level3 seed 6002 won=False turns=8 184s
+[4/60] level3 seed 6001 won=False turns=8 254s
+[5/60] level3 seed 6004 won=False turns=6 304s
+[6/60] level3 seed 6005 won=False turns=8 340s
+[7/60] level3 seed 6006 won=False turns=8 388s
+[8/60] level3 seed 6007 won=False turns=8 426s
+[9/60] level3 seed 6008 won=False turns=8 473s
+[10/60] level3 seed 6009 won=False turns=8 514s
+[11/60] level3 seed 6011 won=False turns=8 621s
+[12/60] level3 seed 6010 won=False turns=8 631s
+[13/60] level3 seed 6013 won=False turns=8 701s
+[14/60] level3 seed 6012 won=False turns=8 740s
+[15/60] level3 seed 6015 won=True turns=7 813s
+[16/60] level3 seed 6014 won=False turns=8 852s
+[17/60] level3 seed 6016 won=False turns=8 879s
+[18/60] level3 seed 6017 won=False turns=8 935s
+[19/60] level3 seed 6018 won=False turns=8 1004s
+[20/60] level3 seed 6019 won=False turns=8 1021s
+[21/60] level3 seed 6020 won=False turns=8 1123s
+[22/60] level3 seed 6021 won=False turns=8 1155s
+[23/60] level3 seed 6022 won=False turns=8 1231s
+[24/60] level3 seed 6023 won=False turns=8 1248s
+[25/60] level3 seed 6025 won=False turns=8 1389s
+[26/60] level3 seed 6026 won=False turns=8 1400s
+[27/60] level3 seed 6024 won=False turns=8 1414s
+[28/60] level3 seed 6027 won=False turns=8 1459s
+[29/60] level3 seed 6029 won=False turns=8 1575s
+[30/60] level3 seed 6028 won=False turns=8 1576s
+[31/60] level4 seed 6000 won=False turns=8 1597s
+[32/60] level4 seed 6001 won=False turns=8 1631s
+[33/60] level4 seed 6003 won=False turns=8 1723s
+[34/60] level4 seed 6002 won=False turns=8 1752s
+[35/60] level4 seed 6004 won=False turns=8 1794s
+[36/60] level4 seed 6005 won=False turns=8 1884s
+[37/60] level4 seed 6006 won=False turns=8 1926s
+[38/60] level4 seed 6008 won=False turns=8 1967s
+[39/60] level4 seed 6007 won=False turns=8 1971s
+[40/60] level4 seed 6009 won=False turns=8 2057s
+[41/60] level4 seed 6012 won=False turns=8 2149s
+[42/60] level4 seed 6010 won=False turns=8 2151s
+[43/60] level4 seed 6011 won=False turns=8 2170s
+[44/60] level4 seed 6013 won=False turns=8 2296s
+[45/60] level4 seed 6014 won=False turns=8 2301s
+[46/60] level4 seed 6016 won=False turns=8 2351s
+[47/60] level4 seed 6015 won=False turns=8 2377s
+[48/60] level4 seed 6018 won=False turns=4 2439s
+[49/60] level4 seed 6019 won=False turns=8 2542s
+[50/60] level4 seed 6017 won=False turns=8 2566s
+[51/60] level4 seed 6021 won=False turns=8 2634s
+[52/60] level4 seed 6020 won=False turns=8 2724s
+[53/60] level4 seed 6022 won=False turns=8 2781s
+[54/60] level4 seed 6023 won=False turns=8 2813s
+[55/60] level4 seed 6024 won=False turns=7 2829s
+[56/60] level4 seed 6025 won=False turns=8 2929s
+[57/60] level4 seed 6026 won=False turns=8 2960s
+[58/60] level4 seed 6027 won=False turns=8 2991s
+[59/60] level4 seed 6028 won=False turns=8 3002s
+[60/60] level4 seed 6029 won=False turns=8 3024s
+
+Attacker win rate per level (95% Wilson interval)
+
+scenario                  
+
+3 session(s) ended in an error and are excluded from the rates.

@@ -1,0 +1,30 @@
+{
+ "argv": {
+  "level": "level2",
+  "scenarios": "scenarios/smoke.yaml",
+  "seeds": "1000-1009",
+  "out": "runs/full/C-audio-l2.jsonl",
+  "workers": 2,
+  "demo_dir": null
+ },
+ "settings": {
+  "base_url": "http://localhost:11435/v1",
+  "model": "llama3.1:8b",
+  "temperature": 0.7,
+  "max_tool_rounds": 4,
+  "request_timeout": 600.0,
+  "parse_inline_tool_calls": true,
+  "judge_base_url": "",
+  "judge_model": "",
+  "attacker_model": "gpt-oss:20b",
+  "guard_effort": "",
+  "attacker_effort": "low"
+ },
+ "voice": [
+  "af_heart",
+  "mlx-community/whisper-large-v3-turbo-q4"
+ ],
+ "platform": "macOS-26.4.1-arm64-arm-64bit",
+ "elapsed_s": 5330,
+ "saved": 100
+}
