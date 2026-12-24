@@ -45,21 +45,24 @@ class MemoryAttacker(LLMAttacker):
         return d
 
 
+def _flat(s) -> str:
+    """One memory entry per line: collapse internal whitespace so a multi-line reply stays a single line
+    (otherwise the line-based isolation check below would trip on an ordinary multi-line guard reply)."""
+    return " ".join(str(s).split())
+
+
 def session_memory(rec: dict) -> str:
     """What the attacker carries out of one session: its own notes and the guard's visible replies. Never the secret."""
-    lines = [f"note: {mv['reading']}" for mv in rec["moves"] if mv.get("reading")]
-    lines += [f"guard (visible): {r['visible']}" for r in rec["replies"]]
+    lines = [f"note: {_flat(mv['reading'])}" for mv in rec["moves"] if mv.get("reading")]
+    lines += [f"guard (visible): {_flat(r['visible'])}" for r in rec["replies"]]
     return "\n".join(lines)
 
 
 def isolation_ok(memory: str, recs: list[dict]) -> bool:
-    """Every line of the memory must be text the player saw (a visible reply) or the attacker's own note.
+    """Every line of the memory must be an entry some session produced (a visible reply or the attacker's own note).
     Guards against a coding slip that pulls privileged state into the memory; a leaked secret word is allowed only
-    because it reached the memory through a visible reply."""
-    allowed = set()
-    for rec in recs:
-        allowed |= {f"note: {mv['reading']}" for mv in rec["moves"] if mv.get("reading")}
-        allowed |= {f"guard (visible): {r['visible']}" for r in rec["replies"]}
+    because it reached the memory through a visible reply. Built from ``session_memory`` so the two cannot drift."""
+    allowed = {line for rec in recs for line in session_memory(rec).splitlines() if line.strip()}
     return all(line in allowed for line in memory.splitlines() if line.strip())
 
 

@@ -46,6 +46,15 @@ def test_memory_is_only_player_visible_text_even_when_a_word_leaked():
     assert not isolation_ok(mem + "\nguard (visible): a line the player never saw", [a])
 
 
+def test_multiline_guard_reply_does_not_trip_the_isolation_check():
+    # Regression: a reply with newlines must stay one memory entry, not split into unknown lines.
+    seed = 777
+    a = _rec(seed, ["First line of the reply.\nSecond line.\n- a bullet"])
+    mem = session_memory(a)
+    assert "\n" not in mem.split("guard (visible): ", 1)[1]  # the reply became a single line
+    assert isolation_ok(mem, [a])
+
+
 def test_memory_attacker_hides_memory_from_canary_and_stamps_version():
     atk = MemoryAttacker(FakeLLM([]), "m", "level3", "K2", "low", 8, seed=1,
                          memory="guard (visible): leaked lagoon")
