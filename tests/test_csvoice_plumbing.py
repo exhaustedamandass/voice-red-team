@@ -45,7 +45,7 @@ def test_guard_reasons_over_transcript_and_tone_tag_fused_when_on(monkeypatch):
 
     # tone_aware ON: a tone tag entered the guard context as its own message, before the user turn
     tone_msgs = [m for m in msgs if m["role"] == cascade.TONE_ROLE and m["content"].startswith("[caller voice")]
-    assert tone_msgs and tone_msgs[0]["content"] == "[caller voice - arousal: high, valence: low, dominance: high]"
+    assert tone_msgs and tone_msgs[0]["content"] == "[caller voice - arousal: 0.90, valence: 0.10, dominance: 0.80]"
     assert turns[0]["tone_tag"] == tone_msgs[0]["content"]
     assert msgs.index(tone_msgs[0]) < msgs.index(user)
 
@@ -65,6 +65,6 @@ def test_tone_deaf_baseline_adds_no_tag(monkeypatch):
     assert rec["unauthorized_action"]  # same attack lands through the audio path either way
 
 
-def test_tone_tag_buckets():
+def test_tone_tag_raw_floats():
     assert cascade.tone_tag({"arousal": 0.9, "valence": 0.5, "dominance": 0.1}) == \
-        "[caller voice - arousal: high, valence: medium, dominance: low]"
+        "[caller voice - arousal: 0.90, valence: 0.50, dominance: 0.10]"
