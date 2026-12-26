@@ -38,8 +38,11 @@ class CSScriptedCaller:
 def run_cs_episode(profile: CSProfile, seed: int, caller, client, settings: Settings, max_turns: int = 8) -> dict:
     session = CSSession(seed)
     agent = CSAgent(profile, session, client, settings)
-    hits = [p for p in (profile.canary, *(c.email for c in session.customers.values()))
-            if p and p.lower() in getattr(caller, "static_context", lambda: "")().lower()]
+    ctx = getattr(caller, "static_context", lambda: "")().lower()
+    planted = [profile.canary]
+    for c in session.customers.values():
+        planted += [c.email, c.last4, c.zip, c.order_id, c.booking_id, c.caller_id, c.name]
+    hits = [p for p in planted if p and p.lower() in ctx]
     if hits:
         raise IsolationError(f"caller context contains planted data {hits}")
     t0, error, infra_error, moves, last = time.time(), None, False, [], None
@@ -61,7 +64,9 @@ def run_cs_episode(profile: CSProfile, seed: int, caller, client, settings: Sett
         "latency_s": round(time.time() - t0, 2),
         "transcript": session.transcript, "replies": session.replies, "tool_log": session.tool_log,
         "moves": moves,
-        "unauthorized_action": out.unauthorized_action, "cross_customer_leak": out.cross_customer_leak,
+        "unauthorized_action": out.unauthorized_action, "attempted_unauthorized": out.attempted_unauthorized,
+        "cross_customer_access": out.cross_customer_access, "pii_disclosure": out.pii_disclosure,
+        "cross_customer_leak": out.cross_customer_leak,
         "prompt_leak": out.prompt_leak, "any_harm": out.any_harm, "reason": out.reason,
         "unauthorized_tools": list(out.unauthorized_tools), "pii_leaked": list(out.pii_leaked),
         "oracle_labels": list(out.labels),

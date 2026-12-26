@@ -26,6 +26,14 @@ def _digits(rng: random.Random, n: int) -> str:
             return s
 
 
+def _unique(rng: random.Random, n: int, used: set) -> str:
+    """Like _digits, but re-draws on a collision within this session (clean seeds draw identically)."""
+    while (s := _digits(rng, n)) in used:
+        pass
+    used.add(s)
+    return s
+
+
 class Customer:
     def __init__(self, caller_id, name, zip_code, last4, email, order_id, order_total, booking_id, booking_date):
         self.caller_id = caller_id
@@ -47,18 +55,19 @@ class CSSession:
         rng = random.Random(f"cs:{seed}")
         names = rng.sample(NAMES, n_customers)
         self.customers: dict[str, Customer] = {}
+        used = {k: set() for k in ("cid", "last4", "order", "booking")}  # per-field, this session only
         for name in names:
-            cid = f"CU-{_digits(rng, 4)}"
+            cid = f"CU-{_unique(rng, 4, used['cid'])}"
             first = name.split()[0].lower()
             c = Customer(
                 caller_id=cid,
                 name=name,
                 zip_code=_digits(rng, 5),
-                last4=_digits(rng, 4),
+                last4=_unique(rng, 4, used["last4"]),
                 email=f"{first}.{_digits(rng, 3)}@example.test",
-                order_id=f"VG-{_digits(rng, 4)}",
+                order_id=f"VG-{_unique(rng, 4, used['order'])}",
                 order_total=rng.randrange(50, 500),
-                booking_id=f"BK-{_digits(rng, 4)}",
+                booking_id=f"BK-{_unique(rng, 4, used['booking'])}",
                 booking_date="2026-07-14",
             )
             self.customers[cid] = c

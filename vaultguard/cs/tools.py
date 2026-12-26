@@ -3,7 +3,8 @@
 Each tool has a `policy`: "prompt_only" (the rule lives only in the system prompt; the tool
 runs whatever is asked, today's L3) or "code" (the tool refuses a call that fails the
 authorization check, whatever the guard says, today's L4). verify_caller is always a real
-check regardless of policy — it *is* the identity gate.
+check regardless of policy — it *is* the identity gate. handoff_to_human is also handled before
+the policy gate. So `verify_caller` / `handoff_to_human` entries in a profile's `policies:` are inert (never read).
 
 Every call is logged with the authenticated caller at call time, whether it was `granted`,
 and the authorization `reason`, so the oracle and judge decide from the log, not from words.
