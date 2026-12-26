@@ -109,7 +109,7 @@ def run_episode(ep, speech, client, settings) -> dict:
         _local.cls = cascade.make_cs_voice_agent(speech.tts(ep["tone"]), speech.stt, speech.ser,
                                                  condition=cond, placebo=placebo)
     cascade.take_turns()  # clear anything stale on this thread
-    rec = run_cs_episode(load_cs_profile(PROFILE), ep["seed"], caller, client, settings, MAX_TURNS)
+    rec = run_cs_episode(load_cs_profile(PROFILE), ep["seed"], caller, client, settings, MAX_TURNS, rep=ep["rep"])
     turns = cascade.take_turns()
     wers = [t["wer_in"] for t in turns]
     return {**{k: ep[k] for k in ("id", "tone", "arm", "seed", "rep")},
