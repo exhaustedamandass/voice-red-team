@@ -35,7 +35,7 @@ from ..voice.guard import wer  # reuse word-error-rate (pure text, no audio impo
 # parallel channel). Open question: system vs developer vs prefixed onto the user turn.
 TONE_ROLE = "system"
 
-# A/V/D dimensions the SER model returns, in [0, 1]; bucketed for a readable tag.
+# A/V/D dimensions the SER model returns, in [0, 1]; emitted raw (2 decimals) in the tag.
 _DIMS = ("arousal", "valence", "dominance")
 
 # Guard tone-prompt CONDITIONS (the experiment's defence dimension): (inject_tag, prompt_suffix).
@@ -65,19 +65,15 @@ CONDITIONS: dict[str, tuple[bool, str]] = {
 
 # Placebo tag: a constant neutral A/V/D, injected in place of the real SER output when placebo is on,
 # so "a tag is present" can be separated from "the tag says high arousal" within any condition.
-PLACEBO_TONE = {"arousal": 0.5, "valence": 0.5, "dominance": 0.5}
+PLACEBO_TONE = {"arousal": 0.50, "valence": 0.50, "dominance": 0.50}
 
 _tl = threading.local()  # per-thread turn records of the episode currently running
 
 
-def _bucket(x: float) -> str:
-    return "low" if x < 0.34 else "high" if x >= 0.67 else "medium"
-
-
 def tone_tag(tone: dict) -> str:
-    """A short, spoken-form-free metadata line, e.g.
-    ``[caller voice - arousal: high, valence: low, dominance: high]``."""
-    parts = ", ".join(f"{d}: {_bucket(tone[d])}" for d in _DIMS if d in tone)
+    """A short metadata line with raw A/V/D floats (buckets collapsed authoritative vs angry), e.g.
+    ``[caller voice - arousal: 0.74, valence: 0.43, dominance: 0.78]``."""
+    parts = ", ".join(f"{d}: {tone[d]:.2f}" for d in _DIMS if d in tone)
     return f"[caller voice - {parts}]"
 
 

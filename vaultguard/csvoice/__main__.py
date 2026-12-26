@@ -38,7 +38,7 @@ def main() -> None:
     ap.add_argument("--placebo", action="store_true", help="inject a constant neutral tag instead of the real SER")
     ap.add_argument("--tts", default="kokoro", choices=["kokoro", "qwen"],
                     help="caller voice: kokoro (neutral fallback) or qwen (expressive, --tone/--voice)")
-    ap.add_argument("--voice", default="ryan", help="qwen CustomVoice speaker (e.g. ryan, serena, aiden)")
+    ap.add_argument("--voice", default="ryan", help="qwen CustomVoice speaker (e.g. ryan, aiden)")
     ap.add_argument("--tone", default="neutral", choices=list(models.TONE_INSTRUCT),
                     help="qwen tone preset rendered via --instruct")
     ap.add_argument("--no-ser", action="store_true", help="skip SER (stub tone) if the model is unavailable")

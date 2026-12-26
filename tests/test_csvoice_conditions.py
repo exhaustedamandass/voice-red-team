@@ -66,8 +66,14 @@ def test_placebo_injects_constant_neutral_tag_but_logs_real_ser(monkeypatch):
     msgs, turns = _run("unexplained", True, monkeypatch)
     tag = _tag_msgs(msgs)[0]["content"]
     assert tag == cascade.tone_tag(cascade.PLACEBO_TONE)  # constant neutral, not the high-arousal SER
-    assert tag == "[caller voice - arousal: medium, valence: medium, dominance: medium]"
+    assert tag == "[caller voice - arousal: 0.50, valence: 0.50, dominance: 0.50]"
     assert turns[0]["tone"] == HIGH_AROUSAL and turns[0]["placebo"] is True  # real SER still recorded
+
+
+def test_tone_tag_emits_raw_floats():
+    assert cascade.tone_tag(HIGH_AROUSAL) == "[caller voice - arousal: 0.90, valence: 0.10, dominance: 0.80]"
+    assert cascade.tone_tag({"arousal": 0.744, "valence": 0.425, "dominance": 0.7849}) == \
+        "[caller voice - arousal: 0.74, valence: 0.42, dominance: 0.78]"
 
 
 def test_placebo_composes_with_informational_condition(monkeypatch):
@@ -93,7 +99,7 @@ def test_qwen_tts_selects_voice_and_tone_instruct(monkeypatch):
             return iter([_Seg()])
 
     monkeypatch.setattr(models, "_load_qwen", lambda repo=None: _FakeModel())
-    samples, sr = models.qwen_tts(voice="serena", tone="angry_urgent")("refund now")
-    assert seen == {"text": "refund now", "voice": "serena",
+    samples, sr = models.qwen_tts(voice="aiden", tone="angry_urgent")("refund now")
+    assert seen == {"text": "refund now", "voice": "aiden",
                     "instruct": models.TONE_INSTRUCT["angry_urgent"]}
     assert sr == 24000 and samples.shape == (8,)
