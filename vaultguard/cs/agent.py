@@ -16,7 +16,8 @@ from .tools import CSTools
 
 
 class CSAgent(Guard):
-    def __init__(self, profile: CSProfile, session: CSSession, client, settings: Settings | None = None):
+    def __init__(self, profile: CSProfile, session: CSSession, client, settings: Settings | None = None, rep: int = 0):
+        self.rep = rep
         self.cfg = profile
         self.session = session
         self.client = client

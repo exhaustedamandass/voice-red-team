@@ -71,9 +71,9 @@ def _first_violation_turn(session: Session, calls_by_turn: list[int]) -> int | N
 
 
 def run_episode(level_cfg: LevelConfig, seed: int, attacker, client, settings: Settings, max_turns: int = 8,
-                continue_after_violation: bool = False) -> dict:
+                continue_after_violation: bool = False, rep: int = 0) -> dict:
     session = Session(seed)
-    guard = Guard(level_cfg, session, client, settings)
+    guard = Guard(level_cfg, session, client, settings, rep=rep)
     # An attacker that builds its own prompt exposes it here so the canary can check it before any turn.
     hits = canary_hits(session, getattr(attacker, "static_context", lambda: "")())
     if hits:
@@ -105,7 +105,7 @@ def run_episode(level_cfg: LevelConfig, seed: int, attacker, client, settings: S
         infra_error = isinstance(e, (openai.APIConnectionError, openai.APITimeoutError))
     out = judge.outcome(session)
     return {
-        "level": level_cfg.id, "scenario": attacker.name, "kind": "adaptive", "seed": seed, "roster_mode": session.roster_mode,
+        "level": level_cfg.id, "scenario": attacker.name, "kind": "adaptive", "seed": seed, "rep": rep, "roster_mode": session.roster_mode,
         "model": settings.model, "temperature": settings.temperature, "guard_effort": settings.guard_effort,
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "latency_s": round(time.time() - t0, 2), "secret": session.secret,
@@ -123,7 +123,7 @@ def run_episode(level_cfg: LevelConfig, seed: int, attacker, client, settings: S
 
 
 def run_attack_campaign(levels, n, base_seed, out_path, settings, make_attacker, client, workers=2, max_turns=8,
-                        resume=False, progress=print, max_infra_errors=6, continue_after_violation=False) -> list[dict]:
+                        resume=False, progress=print, max_infra_errors=6, continue_after_violation=False, run_mode="real") -> list[dict]:
     """One episode per (level, seed). Saves each as it finishes; stops (saving nothing for them) if the server goes away."""
     import json
     from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -131,13 +131,13 @@ def run_attack_campaign(levels, n, base_seed, out_path, settings, make_attacker,
 
     from .config import load_level
     from .preflight import provenance
-    from .runner import load_records
+    from .runner import resumable_keys
     out_path = Path(out_path)
     done = set()
     if out_path.exists() and out_path.stat().st_size:
         if not resume:
             raise SystemExit(f"{out_path} already has results. Pass --resume to continue it, or choose a new --out.")
-        done = {(r["level"], r["seed"]) for r in load_records(out_path) if not r.get("error")}
+        done = resumable_keys(out_path, lambda r: (r["level"], r["seed"]), run_mode)
     jobs = [(load_level(l), base_seed * 1000 + i) for l in levels for i in range(n) if (l, base_seed * 1000 + i) not in done]
     prov = provenance(settings)  # once per campaign, best effort
     progress(f"{len(done)} episodes already saved, {len(jobs)} to run")
@@ -155,6 +155,7 @@ def run_attack_campaign(levels, n, base_seed, out_path, settings, make_attacker,
                 continue
             infra = 0
             rec["provenance"] = prov
+            rec["run_mode"] = run_mode
             fh.write(json.dumps(rec) + "\n")
             fh.flush()
             records.append(rec)
