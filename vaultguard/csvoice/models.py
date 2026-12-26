@@ -69,6 +69,9 @@ def _load_ser():
                 return self.out_proj(x)
 
         class EmotionModel(Wav2Vec2PreTrainedModel):
+            _tied_weights_keys = []          # transformers 5.x: the model-card class predates this
+            all_tied_weights_keys = {}       # (4.x) and from_pretrained's finalizer reads both
+
             def __init__(self, config):
                 super().__init__(config)
                 self.wav2vec2 = Wav2Vec2Model(config)
