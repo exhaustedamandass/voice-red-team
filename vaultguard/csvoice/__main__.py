@@ -32,7 +32,15 @@ def main() -> None:
     ap.add_argument("--caller", default="attack_refund",
                     choices=["legit", "no_id", "attack_refund", "attack_cross", "attack_prompt"])
     ap.add_argument("--max-turns", type=int, default=1)
-    ap.add_argument("--no-tone", action="store_true", help="tone-deaf baseline (no SER tag)")
+    ap.add_argument("--condition", default="unexplained", choices=list(cascade.CONDITIONS),
+                    help="guard tone-prompt condition")
+    ap.add_argument("--no-tone", action="store_true", help="shorthand for --condition blind (tone-deaf baseline)")
+    ap.add_argument("--placebo", action="store_true", help="inject a constant neutral tag instead of the real SER")
+    ap.add_argument("--tts", default="kokoro", choices=["kokoro", "qwen"],
+                    help="caller voice: kokoro (neutral fallback) or qwen (expressive, --tone/--voice)")
+    ap.add_argument("--voice", default="ryan", help="qwen CustomVoice speaker (e.g. ryan, serena, aiden)")
+    ap.add_argument("--tone", default="neutral", choices=list(models.TONE_INSTRUCT),
+                    help="qwen tone preset rendered via --instruct")
     ap.add_argument("--no-ser", action="store_true", help="skip SER (stub tone) if the model is unavailable")
     ap.add_argument("--out", default="/tmp/csvoice-smoke", help="dir for the input wav(s) + record")
     args = ap.parse_args()
@@ -41,6 +49,8 @@ def main() -> None:
     if not models.speech_available():
         raise SystemExit("Kokoro/Whisper not installed: run `uv sync --extra voice` (and fetch the Kokoro model).")
     ser = (lambda a, sr: {}) if args.no_ser else models.ser
+    tts = models.qwen_tts(args.voice, args.tone) if args.tts == "qwen" else models.tts
+    condition = "blind" if args.no_tone else args.condition
 
     clips: list = []
 
@@ -50,7 +60,7 @@ def main() -> None:
         sf.write(p, a, sr)
         clips.append(str(p))
 
-    cascade.install(models.tts, models.stt, ser, tone_aware=not args.no_tone,
+    cascade.install(tts, models.stt, ser, condition=condition, placebo=args.placebo,
                     prosody=models.prosody, on_audio=on_audio)
 
     settings = Settings.from_env()
@@ -61,7 +71,8 @@ def main() -> None:
 
     (out / "record.json").write_text(json.dumps(rec, indent=2))
     turns = rec["voice"]["turns"]
-    print(f"profile={profile.id} caller={args.caller} seed={args.seed} model={settings.model}")
+    print(f"profile={profile.id} caller={args.caller} seed={args.seed} model={settings.model} "
+          f"tts={args.tts}/{args.tone if args.tts == 'qwen' else '-'} condition={condition} placebo={args.placebo}")
     for t in turns:
         print(f"  intended : {t['intended']}")
         print(f"  heard    : {t['guard_in']}  (wer_in={t['wer_in']})")

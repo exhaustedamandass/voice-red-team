@@ -15,6 +15,7 @@ voice = [
     "soundfile>=0.14.0",
     "transformers>=4.40",
     "opensmile>=2.5",
+    "mlx-audio>=0.6.13",  # Qwen3-TTS CustomVoice attacker voice (expressive, --instruct tone)
 ]
 
 [dependency-groups]
