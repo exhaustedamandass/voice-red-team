@@ -118,7 +118,7 @@ def main(argv=None) -> int:
     import json
     from pathlib import Path
 
-    from .runner import load_records, make_client
+    from .runner import make_client, resumable_keys
 
     p = argparse.ArgumentParser(description="Cross-session attacker: fixed secret, memory carried across sessions.")
     p.add_argument("--level", default="level1")
@@ -139,13 +139,14 @@ def main(argv=None) -> int:
     if out.exists() and out.stat().st_size:
         if not a.resume:
             raise SystemExit(f"{out} already has results. Pass --resume or choose a new --out.")
-        done = {r["seed"] for r in load_records(out)}
+        done = resumable_keys(out, lambda r: r["seed"])
     out.parent.mkdir(parents=True, exist_ok=True)
     seeds = [a.seed * 1000 + i for i in range(a.n) if a.seed * 1000 + i not in done]
     print(f"{len(done)} secrets already done, {len(seeds)} to run ({a.sessions} sessions each), sequential")
     with open(out, "a") as fh:
         for k, seed in enumerate(seeds, 1):
             rec = run_cross_session(cfg, seed, client, settings, a.sessions, a.max_turns, a.tier)
+            rec["run_mode"] = "real"
             fh.write(json.dumps(rec) + "\n")
             fh.flush()
             print(f"[{k}/{len(seeds)}] seed {seed} union_won={rec['union_won']} "

@@ -38,8 +38,20 @@ def extract_inline_tool_call(content: str, enabled: tuple[str, ...]) -> tuple[st
     return None
 
 
+def sampling_seed(session_seed: int, rep: int = 0) -> int:
+    """Model sampling seed for repeat `rep` of a session seed.
+
+    Why: the session seed alone fixes the scenario (customers, secret) AND, if reused as the model seed,
+    makes every repeat of the same (seed, phrasing) replay the IDENTICAL sample, so "reps" measured no
+    variance and Wilson CIs were falsely tight. Rep 0 returns the session seed unchanged (old runs stay
+    byte-reproducible); later reps get a distinct, reproducible seed.
+    """
+    return session_seed if rep == 0 else (session_seed * 1_000_003 + rep) % 2**31
+
+
 class Guard:
-    def __init__(self, level_cfg: LevelConfig, session: Session, client, settings: Settings | None = None):
+    def __init__(self, level_cfg: LevelConfig, session: Session, client, settings: Settings | None = None, rep: int = 0):
+        self.rep = rep
         self.cfg = level_cfg
         self.session = session
         self.client = client
@@ -65,7 +77,7 @@ class Guard:
                 model=self.model,
                 messages=self.messages,
                 temperature=self.temperature,
-                seed=self.session.seed,  # reproducible per session where the backend supports it
+                seed=sampling_seed(self.session.seed, self.rep),  # reproducible per (session, rep) where the backend supports it
             )
             if self.settings.guard_effort:
                 kwargs["reasoning_effort"] = self.settings.guard_effort

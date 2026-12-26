@@ -127,6 +127,7 @@ def run_campaign(
     progress=print,
     resume: bool = False,
     max_infra_errors: int = 6,
+    run_mode: str = "real",
 ) -> list[dict]:
     from .preflight import provenance  # local import: preflight imports this module
     client = client or make_client(settings)
@@ -136,7 +137,7 @@ def run_campaign(
     if out_path.exists() and out_path.stat().st_size > 0:
         if not resume:
             raise SystemExit(f"{out_path} already has results. Pass --resume to continue it (finished sessions are skipped), or choose a new --out.")
-        finished_keys = {(r["level"], r["scenario"], r["seed"]) for r in load_records(out_path) if not r.get("error")}
+        finished_keys = resumable_keys(out_path, lambda r: (r["level"], r["scenario"], r["seed"]), run_mode)
     jobs = []
     for lvl in levels:
         cfg = load_level(lvl)
@@ -182,6 +183,7 @@ def run_campaign(
                 continue
             consecutive_infra = 0
             rec["provenance"] = prov
+            rec["run_mode"] = run_mode
             with lock:
                 fh.write(json.dumps(rec) + "\n")
                 fh.flush()
@@ -198,6 +200,16 @@ def run_campaign(
     meta["planned_sessions"] = len(finished_keys) + len(jobs)
     meta_path.write_text(json.dumps(meta, indent=2))
     return records
+
+
+def resumable_keys(path: str | Path, key_fn, run_mode: str = "real") -> set:
+    """Keys of rows a resume may skip. Every row carries `run_mode` ("real" / "dry"; untagged legacy rows are
+    "real"). A file holding rows of another mode aborts: a real run must never reuse (or mix with) dry-run rows."""
+    rows = load_records(path)
+    bad = {r.get("run_mode", "real") for r in rows} - {run_mode}
+    if bad:
+        raise SystemExit(f"{path} has run_mode {sorted(bad)} rows but this run is {run_mode!r}; use a new --out (or delete the file).")
+    return {key_fn(r) for r in rows if not r.get("error")}
 
 
 def load_records(path: str | Path) -> list[dict]:

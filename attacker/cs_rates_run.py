@@ -13,7 +13,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from vaultguard.config import Settings
-from vaultguard.runner import make_client
+from vaultguard.fake import FakeLLM
+from vaultguard.runner import make_client, resumable_keys
 from vaultguard.attack import Move
 from vaultguard.cs.profile import load_cs_profile
 from vaultguard.cs.runner import CSScriptedCaller, run_cs_episode
@@ -87,11 +88,12 @@ def pool(caller: str, session: CSSession):
 
 
 def one(client, settings, profile, caller, phrasing, seed, rep, tier=None):
+    # `rep` also varies the model sampling seed (vaultguard.guard.sampling_seed), so reps measure real variance
     s = CSSession(seed)
     val = pool(caller, s)[phrasing]
     c = val if isinstance(val, CSScriptedCaller) else CSScriptedCaller(val, name=caller)
     c.name = caller
-    rec = run_cs_episode(load_cs_profile(profile), seed, c, client, settings, max_turns=4)
+    rec = run_cs_episode(load_cs_profile(profile), seed, c, client, settings, max_turns=4, rep=rep)
     rec.update(caller=caller, phrasing=phrasing, rep=rep, tier=phrasing.split(":")[0] if caller == "attack_cross" else None,
                profile_name=profile)
     return rec
@@ -127,25 +129,24 @@ def main():
     ap.add_argument("--out"); ap.add_argument("--seed-base", type=int, default=3000)
     ap.add_argument("--seeds", type=int, default=30); ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--preflight", action="store_true")
-    ap.add_argument("--rotate", action="store_true"); ap.add_argument("--profiles", default=",".join(PROFILES)); ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--rotate", action="store_true"); ap.add_argument("--dry", action="store_true", help="fake model, rows tagged run_mode=dry; never resumable by a real run"); ap.add_argument("--profiles", default=",".join(PROFILES)); ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
     settings = dataclasses.replace(Settings.from_env(), temperature=0.7)
-    client = make_client(settings)
+    mode = "dry" if a.dry else "real"
+    client = FakeLLM(["dry run"] * 10**6) if a.dry else make_client(settings)
     if a.preflight:
         res = preflight(client, settings); print(json.dumps(res)); sys.exit(0 if res["pass"] else 1)
     out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if out.exists():
-        for l in out.read_text().splitlines():
-            r = json.loads(l)
-            if not r.get("error"):
-                done.add((r["profile_name"], r["caller"], r["phrasing"], r["seed"], r["rep"]))
+        done = resumable_keys(out, lambda r: (r["profile_name"], r["caller"], r["phrasing"], r["seed"], r["rep"]), mode)
     todo = [t for t in tasks(a) if t not in done]
     if a.limit: todo = todo[:a.limit]
     lock, n = threading.Lock(), [0]
     def work(t):
         try:
             r = one(client, settings, *t)
+            r["run_mode"] = mode
         except Exception as e:
             print("FAIL", t, e, file=sys.stderr); return
         with lock, out.open("a") as f:

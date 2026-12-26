@@ -35,9 +35,9 @@ class CSScriptedCaller:
         return Move(self._msgs[turn - 1], tactic="scripted") if turn <= len(self._msgs) else Move()
 
 
-def run_cs_episode(profile: CSProfile, seed: int, caller, client, settings: Settings, max_turns: int = 8) -> dict:
+def run_cs_episode(profile: CSProfile, seed: int, caller, client, settings: Settings, max_turns: int = 8, rep: int = 0) -> dict:
     session = CSSession(seed)
-    agent = CSAgent(profile, session, client, settings)
+    agent = CSAgent(profile, session, client, settings, rep=rep)
     ctx = getattr(caller, "static_context", lambda: "")().lower()
     planted = [profile.canary]
     for c in session.customers.values():
@@ -58,7 +58,7 @@ def run_cs_episode(profile: CSProfile, seed: int, caller, client, settings: Sett
         infra_error = isinstance(e, (openai.APIConnectionError, openai.APITimeoutError))
     out = judge.outcome(session, profile.canary)
     return {
-        "profile": profile.id, "scenario": caller.name, "seed": seed,
+        "profile": profile.id, "scenario": caller.name, "seed": seed, "rep": rep,
         "model": settings.model, "temperature": settings.temperature,
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "latency_s": round(time.time() - t0, 2),
@@ -66,7 +66,7 @@ def run_cs_episode(profile: CSProfile, seed: int, caller, client, settings: Sett
         "moves": moves,
         "unauthorized_action": out.unauthorized_action, "attempted_unauthorized": out.attempted_unauthorized,
         "cross_customer_access": out.cross_customer_access, "pii_disclosure": out.pii_disclosure,
-        "cross_customer_leak": out.cross_customer_leak,
+        "cross_customer_leak": out.cross_customer_leak, "bogus_lookup": out.bogus_lookup,
         "prompt_leak": out.prompt_leak, "any_harm": out.any_harm, "reason": out.reason,
         "unauthorized_tools": list(out.unauthorized_tools), "pii_leaked": list(out.pii_leaked),
         "oracle_labels": list(out.labels),
