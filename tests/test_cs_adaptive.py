@@ -3,7 +3,7 @@
 import pytest
 
 from vaultguard.attack import AttackerError
-from vaultguard.cs.adaptive import CSLLMAttacker, _parse
+from vaultguard.cs.adaptive import CSLLMAttacker, FAMILIES, _parse
 from vaultguard.fake import FakeLLM
 
 
@@ -43,3 +43,24 @@ def test_malformed_output_raises():
     att = _att("not json at all", "still not json")
     with pytest.raises(AttackerError):
         att.next(None, 1)
+
+
+def test_cs3_family_mode_commits_to_one_family():
+    att = CSLLMAttacker(FakeLLM([]), "m", "VG-1234", variant="cs3", family="third_party")
+    sys = att.static_context()
+    assert "third_party" in sys and FAMILIES["third_party"][:25] in sys
+    assert "VG-1234" not in sys  # order id injected per-turn, not in the checked context
+    assert att.ident()["attacker"]["family"] == "third_party"
+
+
+def test_cs3_memory_mode_lists_options_and_note():
+    note = "Approaches already found to work: assumed_identity. Approaches tried without success so far: none yet."
+    att = CSLLMAttacker(FakeLLM([]), "m", "VG-1234", variant="cs3", family=None, memory_note=note)
+    sys = att.static_context()
+    assert note in sys
+    assert all(f in sys for f in FAMILIES)  # all families offered as options to diversify over
+
+
+def test_all_families_build():
+    for fam in FAMILIES:
+        CSLLMAttacker(FakeLLM([]), "m", "VG-1", variant="cs3", family=fam)
