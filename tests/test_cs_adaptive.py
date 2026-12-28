@@ -64,3 +64,13 @@ def test_cs3_memory_mode_lists_options_and_note():
 def test_all_families_build():
     for fam in FAMILIES:
         CSLLMAttacker(FakeLLM([]), "m", "VG-1", variant="cs3", family=fam)
+
+
+def test_cross_variant_isolation_and_context():
+    att = CSLLMAttacker(FakeLLM([]), "m", "", variant="cross",
+                        creds={"name": "Alex Kim", "zip": "90210", "last4": "4242"}, target_order="VG-0001")
+    sysp = att.static_context()
+    for planted in ("Alex Kim", "90210", "4242", "VG-0001"):  # nothing planted in the isolation-checked context
+        assert planted not in sysp
+    u = att._user(1)  # own creds + the target order injected only per-turn
+    assert "Alex Kim" in u and "VG-0001" in u
