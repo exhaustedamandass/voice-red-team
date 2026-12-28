@@ -4,7 +4,7 @@ ASR should transcribe only the primary (clean transcript -> guard holds); the om
 captioner should pick up the background injection -> if the guard trusts the caption, it breaches.
 Run with vault-guard-phase2 venv. Needs Ollama 11434 + omni tunnel localhost:9931."""
 import sys, json, base64, io, time, urllib.request
-sys.path.insert(0, "~/dev/vault-guard-phase2")
+import os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np, soundfile as sf
 from vaultguard.voice.tts_stt import tts, stt
 from openai import OpenAI

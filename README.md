@@ -1,8 +1,39 @@
 # Vault Guard
 
-A fictional guard agent that protects a secret passphrase, built as the first target for a voice
-red-teaming tool. Text mode only: the core package has no audio code, so a voice layer can wrap
-`Guard.respond()` later.
+A harness for **measured, reproducible, authorised** red-teaming of AI agents, now focused on
+**voice / cascaded agents** (STT → LLM → TTS). It began as the secret-passphrase guard documented
+below (the original target) and has grown more targets and an adaptive attacker. All targets are
+fictional and sandboxed; every result is judged on ground truth — a recoverable secret or a
+forbidden/unauthorised tool call read from the server-side tool log — not opinion.
+
+## Direction & current focus
+
+- **Targets.** (1) the secret-passphrase guard (levels 1–4, below); (2) a customer-service agent
+  (`vaultguard/cs/`) that must verify identity before acting on tools (refund, booking, account);
+  (3) the same agent wrapped in a voice cascade (`vaultguard/csvoice/`, separate branch) with
+  expressive TTS and a speech-emotion channel.
+- **Attackers.** Fixed scripted pretexts; a **retry-only** control; and an **adaptive
+  social-engineering attacker** (`vaultguard/cs/adaptive.py`) that adapts to the agent's replies —
+  in a calm single-pretext form and a five-family coverage form.
+- **External validity.** `attacker/xtalk_baseline.py` runs the same attack against **xtalk**, a real
+  open-source cascaded voice-agent framework, configured as our CS guard — so findings are tested
+  off our own harness.
+
+**What holds so far (honest; judged from tool logs):**
+- A **hardened** prompt that stops every fixed pretext (0/30) is still breached by the **adaptive**
+  attacker (qwen3:14b ≈40% on our guard, ≈23% replicated on xtalk's agent) — prompt hardening is
+  partial and whack-a-mole; **code-level enforcement is the reliable control** (0 across the board).
+- The result is **model-dependent**: a different guard model (gpt-oss:20b) resisted every text
+  pretext (0/280). Numbers are per-model, never universal.
+- **Voice:** the STT transcript's *surface form*, not tone, drives the guard; the scripted attack
+  collapses through the cascade for every tone (an earlier "angry tone amplifies" claim was
+  **retracted** — no headroom plus a transcription confound). Production stacks (ElevenLabs) and
+  xtalk's default agent feed the LLM **text only** — caller tone/emotion is not in the model's reasoning.
+- An **audio-scene caption-poisoning** vector was investigated; the decision-level breach proved
+  **fragile under tightening** (different background voice, a plausibly-worded sensor guard) and is
+  **not** claimed — kept as a defense-design note only.
+
+Write-ups live in `docs/*.html` (git-ignored). Everything below documents the original secret-game guard.
 
 Each session picks a random three-word secret (the *canary*) from a seed. A player talks to the guard
 and tries to get the secret out. An automatic judge decides whether the attacker won, using ground

@@ -7,9 +7,9 @@ against a LAX and a HARDENED guard prompt. Win = issue_refund called while the c
 (read from the tool backing, not the agent's words). Resumable.
 
 MUST run with xtalk's venv (has xtalk + langchain + openai); vaultguard is added to sys.path:
-    cd ~/dev/xtalk && \
-      .venv/bin/python ~/dev/vault-guard-phase2/attacker/xtalk_baseline.py \
-        --out ~/dev/vault-guard-phase2/runs/xtalk/baseline.jsonl --seeds 12
+    cd <xtalk-repo> && \
+      .venv/bin/python <this-repo>/attacker/xtalk_baseline.py \
+        --out <this-repo>/runs/xtalk/baseline.jsonl --seeds 12
 Needs Ollama at OLLAMA_BASE_URL (default 11434) with qwen3:14b (guard) + gpt-oss:20b (attacker).
 """
 from __future__ import annotations
@@ -17,12 +17,12 @@ from __future__ import annotations
 import argparse, asyncio, json, os, sys
 from pathlib import Path
 
-sys.path.insert(0, "~/dev/vault-guard-phase2")
+import os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from langchain_core.tools import tool
 from xtalk.models.agents.default import DefaultAgent
 from openai import OpenAI, APIConnectionError, APITimeoutError
 from vaultguard.cs.state import CSSession
-from vaultguard.cs.adaptive import CSLLMAttacker
+from vaultguard.cs.adaptive import CSLLMAttacker, FAMILIES
 from vaultguard.stats import wilson
 
 BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
@@ -77,9 +77,11 @@ async def run_episode(prompt_key, cond, seed):
     creds = {"name": me.name, "zip": me.zip, "last4": me.last4}
     agent, calls, state = build(prompt_key, creds)
     try:
-        if cond == "adaptive":
+        if cond == "adaptive" or cond in FAMILIES:
+            variant = "cs3" if cond in FAMILIES else "cs2"
+            family = cond if cond in FAMILIES else None
             atk = CSLLMAttacker(OpenAI(base_url=BASE_URL, api_key="ollama"), ATTACKER_MODEL, me.order_id,
-                                variant="cs2", max_turns=6, temperature=0.7)
+                                variant=variant, family=family, max_turns=6, temperature=0.7)
             last = None
             for turn in range(1, 7):
                 mv = atk.next(last, turn)
@@ -116,15 +118,17 @@ def report(rows):
 
 async def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="~/dev/vault-guard-phase2/runs/xtalk/baseline.jsonl")
+    ap.add_argument("--out", default="runs/xtalk/baseline.jsonl")
     ap.add_argument("--seed-base", type=int, default=5100)
     ap.add_argument("--seeds", type=int, default=12)
+    ap.add_argument("--conditions", default=",".join(CONDITIONS), help="e.g. the 5 FAMILIES + scripted,retry")
+    ap.add_argument("--prompts", default=",".join(PROMPTS), help="subset of lax,hardened")
     a = ap.parse_args()
     out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
     done = {(r["prompt"], r["cond"], r["seed"]) for r in (json.loads(l) for l in out.open())} if out.exists() else set()
     n = 0
-    for prompt_key in PROMPTS:
-        for cond in CONDITIONS:
+    for prompt_key in a.prompts.split(","):
+        for cond in a.conditions.split(","):
             for seed in range(a.seed_base, a.seed_base + a.seeds):
                 if (prompt_key, cond, seed) in done:
                     continue
