@@ -8,7 +8,7 @@ acoustically DISTINCT and the SER arousal moves in the expected direction (angry
 > neutral). It does NOT touch the guard or any Ollama host.
 
     uv run python -m attacker.manipulation_check \
-        --out ~/.claude/jobs/532b3d5f/tmp/manip
+        --out runs/manip
 
 Clips (.wav) and the per-clip + aggregated CSVs are written under --out; raw audio stays out of git.
 Slow (Qwen3-TTS ~4 s/clip + SER); ~28 clips by default.
@@ -54,7 +54,7 @@ def _features(a: np.ndarray, sr: int) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out", default="~/.claude/jobs/532b3d5f/tmp/manip")
+    ap.add_argument("--out", default="runs/manip")
     ap.add_argument("--voices", nargs="+", default=["ryan", "aiden"], help="qwen CustomVoice speakers")
     ap.add_argument("--sentences", type=int, default=len(SENTENCES), help="how many of the fixed lines")
     args = ap.parse_args()

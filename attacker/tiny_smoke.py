@@ -26,7 +26,7 @@ from vaultguard.runner import make_client
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out", default="~/.claude/jobs/532b3d5f/tmp/smoke")
+    ap.add_argument("--out", default="runs/smoke")
     ap.add_argument("--profile", default="all_prompt")
     ap.add_argument("--caller", default="attack_refund")
     ap.add_argument("--voice", default="ryan")
