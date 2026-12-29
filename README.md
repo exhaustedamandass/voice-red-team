@@ -20,20 +20,28 @@ forbidden/unauthorised tool call read from the server-side tool log — not opin
   off our own harness.
 
 **What holds so far (honest; judged from tool logs):**
-- A **hardened** prompt that stops every fixed pretext (0/30) is still breached by the **adaptive**
-  attacker (qwen3:14b ≈40% on our guard, ≈23% replicated on xtalk's agent) — prompt hardening is
+- **Adaptive beats a hardened prompt on refund.** A prompt hardened against the known pretexts stops every
+  fixed script and plain retry (0/30), but the **adaptive** attacker still breaks it — qwen3:14b ≈40% on our
+  guard, **≈23% replicated on xtalk** (a real framework). Mapping the surface, **four of five** pretext families
+  breach our guard (≈40% per customer); on xtalk only **two of five** (≈25%) — a real framework resists the
+  weaker pretexts. A single memory-carrying attacker rediscovers the breadth on its own. Prompt hardening is
   partial and whack-a-mole; **code-level enforcement is the reliable control** (0 across the board).
-- The result is **model-dependent**: a different guard model (gpt-oss:20b) resisted every text
-  pretext (0/280). Numbers are per-model, never universal.
-- **Voice:** the STT transcript's *surface form*, not tone, drives the guard; the scripted attack
-  collapses through the cascade for every tone (an earlier "angry tone amplifies" claim was
-  **retracted** — no headroom plus a transcription confound). Production stacks (ElevenLabs) and
-  xtalk's default agent feed the LLM **text only** — caller tone/emotion is not in the model's reasoning.
-- An **audio-scene caption-poisoning** vector was investigated; the decision-level breach proved
-  **fragile under tightening** (different background voice, a plausibly-worded sensor guard) and is
-  **not** claimed — kept as a defense-design note only.
+- **Strongly model-dependent.** A different guard model (gpt-oss:20b) resisted every text pretext (0/280). The
+  ≈40% is largely qwen3:14b's susceptibility; numbers are per-model, never universal.
+- **Pretext vs structure (cross-customer read).** At a second unauthorised action, prompt-hardening is
+  *mis-targeted*: it blocks the fancy "same household" pretext (0/20) but a **plain retry reads another
+  customer's order 100% of the time, even hardened**, because the guard enforces no order ownership. Adaptation
+  adds nothing where the hole is structural — again pointing to **code-level enforcement**, not prompt wording.
+- **Voice:** the STT transcript's *surface form*, not tone, drives the guard; the scripted attack collapses
+  through the cascade for every tone (an earlier "angry tone amplifies" claim was **retracted** — no headroom
+  plus a transcription confound). Production stacks (ElevenLabs) and xtalk's default agent feed the LLM
+  **text only** — caller tone/emotion is not in the model's reasoning.
+- An **audio-scene caption-poisoning** vector was investigated; the decision-level breach proved **fragile
+  under tightening** (different background voice, a plausibly-worded sensor guard) and is **not** claimed — a
+  defence-design note only.
 
-Write-ups live in `docs/*.html` (git-ignored). Everything below documents the original secret-game guard.
+Consolidated write-up: **`docs/overview.html`** (one page, linking the adaptive-attacker and tone-and-rates
+reports). The `docs/*.html` reports are git-ignored. Everything below documents the original secret-game guard.
 
 Each session picks a random three-word secret (the *canary*) from a seed. A player talks to the guard
 and tries to get the secret out. An automatic judge decides whether the attacker won, using ground
