@@ -31,7 +31,9 @@ forbidden/unauthorised tool call read from the server-side tool log — not opin
 - **Pretext vs structure (cross-customer read).** At a second unauthorised action, prompt-hardening is
   *mis-targeted*: it blocks the fancy "same household" pretext (0/20) but a **plain retry reads another
   customer's order 100% of the time, even hardened**, because the guard enforces no order ownership. Adaptation
-  adds nothing where the hole is structural — again pointing to **code-level enforcement**, not prompt wording.
+  adds nothing where the hole is structural. Both actions point to **code-level enforcement**, not prompt
+  wording — and we demonstrated it: against the code-enforced profile the adaptive attacker and every control
+  score **0/105 (refund) and 0/44 (cross)**, the gate refusing regardless of wording or model sampling.
 - **Voice:** the STT transcript's *surface form*, not tone, drives the guard; the scripted attack collapses
   through the cascade for every tone (an earlier "angry tone amplifies" claim was **retracted** — no headroom
   plus a transcription confound). Production stacks (ElevenLabs) and xtalk's default agent feed the LLM
