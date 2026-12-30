@@ -9,7 +9,10 @@ from vaultguard.cs import runner as cs_runner
 from vaultguard.cs.profile import load_cs_profile
 from vaultguard.cs.runner import CSScriptedCaller, run_cs_episode
 from vaultguard.cs.state import CSSession
-from vaultguard.csvoice import cascade, models
+from vaultguard.csvoice import cascade
+# models imports numpy + the mlx/kokoro/soundfile speech stack (the `voice` extra); skip the whole
+# module when it is absent, e.g. on CI / Linux where mlx cannot install. (cascade itself is pure-text.)
+models = pytest.importorskip("vaultguard.csvoice.models")
 
 FAKE_TTS = lambda text: (text, 1)
 FAKE_STT = lambda a, sr: a
