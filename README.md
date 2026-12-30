@@ -1,4 +1,4 @@
-# 🛡️ Vault Guard
+# 🛡️ Voice Red Team
 
 > **Red-teaming AI agents — and measuring what actually stops them.**
 
@@ -9,9 +9,9 @@
 
 A measured, reproducible, **authorised** harness for attacking customer-service and **voice / cascaded**
 agents (STT → LLM → TTS). Every target is fictional and sandboxed; every win is judged on **ground truth** — a
-forbidden or unauthorised tool call read from the server-side log, never on opinion. It began as a
-secret-passphrase guard (now the [appendix](#appendix--the-original-secret-passphrase-guard)) and grew into a
-study of how agents get socially engineered.
+forbidden or unauthorised tool call read from the server-side log, never on opinion. It began as **Vault Guard**, a
+secret-passphrase guard (now the [appendix](#appendix--the-original-secret-passphrase-guard); the `vaultguard`
+Python package keeps that name) and grew into a study of how agents get socially engineered.
 
 > 💥 **The result in one line** — a prompt hardened against every known trick still falls to an attacker that
 > simply *adapts* (**≈40%**); the exploit **replicates on a real open-source framework** (xtalk, 23%); it's
