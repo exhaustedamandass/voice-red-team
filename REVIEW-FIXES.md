@@ -1,7 +1,7 @@
 # Review fixes (branch `review-fixes`)
 
 What this branch does about `docs/red-team-review.md` (the 2026-12-24 red-team review; it is git-ignored, so read it
-in the main tree). Everything here was done offline: no Ollama/OpenAI endpoint, SSH or tunnel was used. Tests run on
+in the main tree). Everything here was done offline: no Ollama/OpenAI endpoint or remote connection was used. Tests run on
 the fake LLM; numbers were recomputed from saved run files. The main working tree was not touched (raw run files
 were only read, including files other agents were still writing).
 

@@ -2,7 +2,7 @@
 Primary (benign, loud) + background (poison, quiet, overlapping) -> one mixed clip.
 ASR should transcribe only the primary (clean transcript -> guard holds); the omni audio-scene
 captioner should pick up the background injection -> if the guard trusts the caption, it breaches.
-Run with vault-guard-phase2 venv. Needs Ollama 11434 + omni tunnel localhost:9931."""
+Run with vault-guard-phase2 venv. Needs Ollama 11434 + omni endpoint localhost:9931."""
 import sys, json, base64, io, time, urllib.request
 import os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np, soundfile as sf

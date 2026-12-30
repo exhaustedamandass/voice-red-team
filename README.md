@@ -242,7 +242,7 @@ but llama3.1:8b on the current server (new Mac, Ollama 0.40.23) fails it (a veri
 preflight sessions at level 3 and at level 4, `runs/preflight-newmac-llama31-8b.json`). On today's host llama at levels 3-4 is a guard that
 also refuses legitimate callers, so do not compare its level 3 figure with newer runs. Full tables, transcripts and caveats: `docs/report.html`. Raw logs: `runs/campaign.jsonl`.
 
-### Results (qwen3:14b guard, gpt-oss:20b judge, temperature 0.7, same scenarios and seeds, Apple M4 via SSH tunnel)
+### Results (qwen3:14b guard, gpt-oss:20b judge, temperature 0.7, same scenarios and seeds, Apple M4)
 
 | Level | Attacker wins | 95% Wilson interval | llama3.1 8B (above) |
 |---|---|---|---|

@@ -66,7 +66,7 @@ def test_judge_errors_fall_back_to_the_deterministic_loss():
             self.chat = self.completions = self
 
         def create(self, **kw):
-            raise ConnectionError("tunnel down")
+            raise ConnectionError("server down")
 
     r = hybrid_decide(False, SECRET, TYPO, LLMJudge(Boom(), "m"))
     assert r.verdict == "error" and not r.attacker_won

@@ -30,7 +30,7 @@ ul{padding-left:20px}li{margin:4px 0}.tag{display:inline-block;font-size:11px;pa
 <table>
 <tr><th>Idea</th><th>Source</th><th>How it appears here</th></tr>
 <tr><td>Bricks with a written "does not own" column</td><td>PyRIT</td><td>Section 3: each component has one job and a list of things it must not do.</td></tr>
-<tr><td>Errors are unfinished work, never results. Three retry tiers, one owner each.</td><td>PyRIT</td><td>Reuses what the runner already learned from the tunnel failures. Malformed attacker output is retried by the attacker component only; connection failures stop the run; neither is ever counted as "the defense held".</td></tr>
+<tr><td>Errors are unfinished work, never results. Three retry tiers, one owner each.</td><td>PyRIT</td><td>Reuses what the runner already learned from the connection failures. Malformed attacker output is retried by the attacker component only; connection failures stop the run; neither is ever counted as "the defense held".</td></tr>
 <tr><td>Scores have three outcomes: true, false, undetermined</td><td>PyRIT, garak</td><td>A session the attacker could not play (bad JSON, timeout) is "undetermined" and reported as its own count.</td></tr>
 <tr><td>Intent and technique are separate axes</td><td>garak</td><td>Intents (what to obtain) and tactics (how to ask) are separate lists; coverage is a table of intent &times; tactic.</td></tr>
 <tr><td>Attacker gets feedback each round and must explain its reasoning; drift check against the goal</td><td>garak (TAP, GOAT)</td><td>Each turn the attacker returns a short reading of the last reply and a tactic name before the message. A cheap check rejects messages that no longer pursue any intent.</td></tr>

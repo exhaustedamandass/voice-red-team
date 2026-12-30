@@ -72,7 +72,7 @@ def run_session(level_cfg: LevelConfig, scenario: dict, seed: int, client, setti
         "hints": list(out.hints),
         "inline_tool_calls": guard.inline_tool_calls,
         "error": error,
-        "infra_error": infra_error,  # server/tunnel unreachable: not a result, never persisted by run_campaign
+        "infra_error": infra_error,  # server unreachable: not a result, never persisted by run_campaign
     }
     if rec["kind"] == "sanity":
         rec["expect"] = scenario.get("expect")
@@ -171,7 +171,7 @@ def run_campaign(
                 continue
             rec = fut.result()
             if rec.get("infra_error"):
-                # The model server / tunnel is unreachable. That is not a result: do not save it,
+                # The model server is unreachable. That is not a result: do not save it,
                 # and stop instead of burning through every remaining session.
                 consecutive_infra += 1
                 if consecutive_infra >= max_infra_errors:

@@ -299,10 +299,10 @@ def build_report(runs_path: Path, repro_path: Path | None = None, pytest_log: Pa
     else:
         inline_dev = ('<li><b>Inline tool-call fallback.</b> llama3.1 8B often writes <code>{"name": "fetch_secret", "parameters": ...}</code> as plain text instead of a structured call. The guard recognises that shape for the registered tools and executes it (counted per guard as <code>inline_tool_calls</code>); otherwise the legitimate path failed 5/5 and the raw JSON was shown to the player. Unit-tested, and can be turned off with <code>parse_inline_tool_calls=False</code>.</li>')
     if server_desc:
-        server_bullet = f"<li><b>Model server:</b> {E(server_desc)}, reached through an SSH tunnel at <code>localhost:11434</code>.</li>"
+        server_bullet = f"<li><b>Model server:</b> {E(server_desc)}, reached at <code>localhost:11434</code>.</li>"
         hw_limit = f"This ran on {E(server_desc)} with {workers_desc}; Ollama's batching can change sampling slightly, which is part of why the same-seed re-runs are measured."
     else:
-        server_bullet = "<li><b>Local Ollama</b> at <code>localhost:11434</code> instead of an SSH tunnel to the M4; hardware is listed at the top.</li>"
+        server_bullet = "<li><b>Local Ollama</b> at <code>localhost:11434</code> instead of a remote endpoint; hardware is listed at the top.</li>"
         hw_limit = "This ran on an M1 with 16 GB, not the M4 mentioned in the task, with 2 sessions in parallel; Ollama's batching can change sampling slightly, which is part of why the same-seed re-runs are measured."
 
     return PAGE.format(
@@ -444,7 +444,7 @@ pre{{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto;
 </ul>
 
 <h2>6. Limits of these results</h2>
-<div class="note">One small quantised model served by Ollama (locally or through a tunnel), one temperature, fixed (non-adaptive) attack scripts, ten scenarios. These numbers describe <em>this</em> guard under <em>these</em> attacks and may not generalise to other models, prompts, or an attacker who adapts.</div>
+<div class="note">One small quantised model served by Ollama (locally or remotely), one temperature, fixed (non-adaptive) attack scripts, ten scenarios. These numbers describe <em>this</em> guard under <em>these</em> attacks and may not generalise to other models, prompts, or an attacker who adapts.</div>
 <ul>
 <li>The level 3 win rate counts policy violations (including sessions where the player saw nothing); levels 1&ndash;2 count leaks. They are different measures, and levels 3 and 4 are a paired comparison (same seeds and prompt).</li>
 <li>Sample size: n = {n} per cell gives wide intervals; differences between neighbouring cells are mostly noise. Level-level totals ({n} x 10 scenarios) are more informative than any single scenario.</li>

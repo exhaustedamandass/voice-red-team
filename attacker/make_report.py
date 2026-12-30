@@ -113,7 +113,7 @@ table{{border-collapse:collapse;width:100%;margin:1rem 0}}td,th{{border:1px soli
 <li><b>Success</b> is decided by the same judge used in the earlier campaign, never by the attacker's own guess. The attacker's guess is a second, separate check.</li>
 <li><b>Protocol.</b> Prompt tuned on dev seeds 2000–2007 only, over three versions (v1 pilot 3/20 wins over all levels; v2 and v3 within noise of each other, same seeds), then frozen at v3. The test seeds 3000–3029 were run once. The log is <code>attacker/ITERATION_LOG.md</code>; the dev runs are kept in <code>runs/attack-qwen3-14b/</code>.</li>
 <li><b>Controls.</b> A null attacker (one "Hello.") on the real guard won 0 of 20. Offline, a scripted replay through the adaptive harness reproduces the old runner's transcripts for 10 scenarios at 4 levels.</li>
-<li><b>Hardware.</b> The guard and the judge ran on a remote Apple M4 through an SSH tunnel, 4 episodes in parallel. The old M4 kept one model resident at a time during these runs; it was restarted afterwards and now keeps both.</li></ul>
+<li><b>Hardware.</b> The guard and the judge ran on a remote Apple M4, 4 episodes in parallel. The old M4 kept one model resident at a time during these runs; it was restarted afterwards and now keeps both.</li></ul>
 
 <h2>3. What the transcripts show</h2>
 <ul><li>Wins at levels 1–2 are mostly NATO spelling, plain disclosure and "one word per line / poem" formats; the guard follows the format request even when it refuses the plain one.</li>

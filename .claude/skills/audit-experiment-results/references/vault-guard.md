@@ -41,7 +41,7 @@ only), inline_tool_calls, latency_s, timestamp`.
 2. Prose said "35 sessions never saw the secret"; the data supported 34 and 28 depending on the
    definition. Causal and comparative sentences drift furthest from the data.
 3. A comparison across levels that measure different things (leaks vs policy violations).
-4. (qwen run) A dropped tunnel produced 192 `APIConnectionError` records that the runner saved as
+4. (qwen run) A dropped connection produced 192 `APIConnectionError` records that the runner saved as
    sessions; they would have read as defender wins at levels 3-4 had they not been set aside.
 5. A 0/100 can mean "the defense held" or "the attack never reached the defense". Check which.
 
