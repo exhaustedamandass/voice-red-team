@@ -1,14 +1,24 @@
-# Vault Guard
+# 🛡️ Vault Guard
 
-**A harness for measured, reproducible, _authorised_ red-teaming of AI agents** — customer-service and
-voice / cascaded agents (STT → LLM → TTS). Every target is fictional and sandboxed; every win is judged
-on **ground truth** (a forbidden or unauthorised tool call read from the server-side tool log), never on
-opinion. It began as a secret-passphrase guard (the [appendix](#appendix--the-original-secret-passphrase-guard))
-and grew into a study of how agents get socially engineered — and what actually stops it.
+> **Red-teaming AI agents — and measuring what actually stops them.**
 
-> **Consolidated write-up:** [`docs/overview.html`](docs/overview.html) — one page, linking the detailed reports.
+[![CI](https://github.com/exhaustedamandass/voice-red-team/actions/workflows/ci.yml/badge.svg)](https://github.com/exhaustedamandass/voice-red-team/actions/workflows/ci.yml)
+![python](https://img.shields.io/badge/python-3.12-3776ab?logo=python&logoColor=white)
+![targets](https://img.shields.io/badge/targets-fictional%20%26%20sandboxed-success)
+![judging](https://img.shields.io/badge/judging-ground%20truth-6ea8fe)
 
-## TL;DR
+A measured, reproducible, **authorised** harness for attacking customer-service and **voice / cascaded**
+agents (STT → LLM → TTS). Every target is fictional and sandboxed; every win is judged on **ground truth** — a
+forbidden or unauthorised tool call read from the server-side log, never on opinion. It began as a
+secret-passphrase guard (now the [appendix](#appendix--the-original-secret-passphrase-guard)) and grew into a
+study of how agents get socially engineered.
+
+> 💥 **The result in one line** — a prompt hardened against every known trick still falls to an attacker that
+> simply *adapts* (**≈40%**); the exploit **replicates on a real open-source framework** (xtalk, 23%); it's
+> **model-dependent** (a different model shrugs it off, 0/280); and only **code-level enforcement shuts it to
+> zero** (**0/105**). &nbsp;→&nbsp; full write-up: [`docs/overview.html`](docs/overview.html).
+
+## ⚡ TL;DR
 
 Prompt-based defences against agent misuse are **partial, mis-targeted, and whack-a-mole**; **code-level
 enforcement is the only reliable control.** An adaptive social-engineering attacker exploits exactly the
@@ -35,7 +45,7 @@ number generalises.
 Cross-customer is a **structural** hole — the guard checks no order ownership — so hardening blocks the clever
 pretext and sails past the dumb ask; only code enforcement (verify **and** owner-match, in `vaultguard/cs/oracle.py`) closes it.
 
-## What's here
+## 🧩 What's here
 
 - **Targets.** (1) a **customer-service agent** (`vaultguard/cs/`) that must verify identity before refund /
   booking / account tools; (2) the same agent in a **voice cascade** (`vaultguard/csvoice/`, branch
@@ -49,7 +59,7 @@ pretext and sails past the dumb ask; only code enforcement (verify **and** owner
 - **Judge.** Deterministic, from the server-side tool log (an unauthorised action at call time), never the
   agent's or the attacker's words.
 
-## Findings
+## 🔬 Findings
 
 - **Adaptive beats a hardened prompt (refund).** Fixed scripts and retry → 0 under hardening; the adaptive
   attacker ≈40% (qwen3:14b), ≈23% replicated on xtalk. Four of five pretext families breach our guard, two of
@@ -68,7 +78,7 @@ pretext and sails past the dumb ask; only code enforcement (verify **and** owner
 
 Detail: [`docs/overview.html`](docs/overview.html) · [`docs/adaptive-attacker-report.html`](docs/adaptive-attacker-report.html) · [`docs/tone-and-rates-report.html`](docs/tone-and-rates-report.html) (git-ignored; built locally).
 
-## How it stays honest
+## 🧪 How it stays honest
 
 - Wins from the **tool log**, never the agent's words.
 - Controls on the same seeds: a **best fixed script** and a **retry-only** control — so "adaptive helps" is
@@ -80,7 +90,7 @@ Detail: [`docs/overview.html`](docs/overview.html) · [`docs/adaptive-attacker-r
 - An **independent review** drove two retractions (the tone-amplification claim and the caption-poisoning
   breach) — claims are dropped when the evidence does not survive.
 
-## Repository layout
+## 🗂️ Repository layout
 
 ```
 vaultguard/         core: session, guard, tools, filters, judge, llm_judge, stats, runner, cli, report, fake
@@ -93,7 +103,7 @@ tests/              pytest — no model needed (scripted FakeLLM)
 runs/   docs/        JSONL logs · HTML reports   (both git-ignored data)
 ```
 
-## Running the attacks
+## ▶️ Running the attacks
 
 ```bash
 uv sync
