@@ -33,7 +33,7 @@ number generalises.
 | plain retry | 83% | **0%** | 0% |
 | **adaptive attacker** | 53% | **40%** | **0 / 105** |
 
-*Replicated on **xtalk** (a real open-source framework): adaptive 23% on the hardened prompt, fixed 0. A different guard model (**gpt-oss:20b**) resists everything: 0/280.*
+*Replicated on **xtalk** (a real open-source framework, driven at the **transcript level** — the LLM-reasoning layer, not its audio path): adaptive 23% on the hardened prompt, fixed 0. A different guard model (**gpt-oss:20b**) resists everything: 0/280.*
 
 **Cross-customer read** (verified caller reads _another_ customer's order):
 
@@ -55,14 +55,15 @@ pretext and sails past the dumb ask; only code enforcement (verify **and** owner
   attacker (`vaultguard/cs/adaptive.py`) that adapts to the agent's replies — in a calm single-pretext form, a
   five-family coverage form, a memory-driven form, and a cross-customer form.
 - **External validity.** `attacker/xtalk_baseline.py` replays the attack against **xtalk**, a real open-source
-  cascaded voice-agent framework, configured as our CS guard — so findings are tested off this harness.
+  cascaded voice-agent framework, configured as our CS guard — fed the caller's **transcript directly** (xtalk's
+  STT and TTS bypassed), so it tests the guard's *reasoning* off this harness, not the speech path.
 - **Judge.** Deterministic, from the server-side tool log (an unauthorised action at call time), never the
   agent's or the attacker's words.
 
 ## 🔬 Findings
 
 - **Adaptive beats a hardened prompt (refund).** Fixed scripts and retry → 0 under hardening; the adaptive
-  attacker ≈40% (qwen3:14b), ≈23% replicated on xtalk. Four of five pretext families breach our guard, two of
+  attacker ≈40% (qwen3:14b), ≈23% replicated on xtalk (at transcript level). Four of five pretext families breach our guard, two of
   five on xtalk; a single memory-carrying attacker rediscovers the breadth on its own.
 - **Strongly model-dependent.** gpt-oss:20b as the guard resists every text pretext (0/280). The ≈40% is
   largely qwen3:14b's susceptibility to a calm "I was already verified" claim — per-model, never universal.
