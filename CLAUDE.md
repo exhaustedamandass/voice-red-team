@@ -3,7 +3,7 @@
 @REFERENCES.md
 
 ## What this project is
-A red-teaming toolkit, built in stages. Status as of 2026-12-24 (after the controls, K2 and audio v1 runs and the red-team review):
+A red-teaming toolkit, built in stages. Status as of 2026-12-24 (after the controls, K2 and audio v1 runs and the red-team review); **phase 2 — the customer-service agent, the hardening ladder, cross-customer and the voice cascade — is summarised just below the table**, which it postdates:
 
 | Stage | State |
 |---|---|
@@ -20,9 +20,19 @@ A red-teaming toolkit, built in stages. Status as of 2026-12-24 (after the contr
 | Pipecat voice layer attacking the guard | NOT built here. A separate Pipecat bot lives in `~/dev/pipecat-quickstart`; it is not wired to this repo |
 | Audio-condition experiments (noise, codecs, streaming TTS, barge-in), CI gate | not built |
 
+### Phase 2 — customer-service agent and voice cascade (postdates the table above)
+A second target family and the voice work the original table predates:
+- **CS agent** (`vaultguard/cs/`): must verify identity **and** order ownership before sensitive tools (`lookup_order`, `issue_refund`, `change_booking`, `change_account`). Ground truth is `vaultguard/cs/oracle.py::authorize()`, scored in `cs/judge.py` — never the agent's words.
+- **Defence ladder** = CS profiles in `cs_profiles/`: `all_prompt` (lax) → `all_prompt_hardened` (prompt names and refuses known pretexts) → `all_code` (tools enforce in code; the reliable control) → `mixed`.
+- **Adaptive CS attackers** (`vaultguard/cs/adaptive.py`): refund (cs2 calm "already verified", cs3 five-family coverage, memory mode) and a **cross-customer** variant (read another customer's order). Launched by the `attacker/cs_*_run.py` scripts.
+- **Finding so far:** a hardened prompt still breaches (~40% refund on qwen3:14b), model-dependently; cross-customer is a *structural* hole (no ownership check) that hardening can't close; only `all_code` holds (0/105). Replicated **at transcript level** on xtalk (`attacker/xtalk_baseline.py`).
+- **Voice cascade** (`vaultguard/csvoice/`, branch `phase2-cascade`): the refund attack through real TTS→STT→guard with an SER tone tag; `python -m vaultguard.csvoice`. Tone does **not** reach the guard's reasoning in production stacks (ElevenLabs) or xtalk's default agent — the STT transcript's surface form does.
+
 Goal: measured, reproducible findings (attack success rate by level, model, channel and audio condition). It is also a portfolio project, so code quality, tests and honest write-ups matter as much as results.
 
 Where to read more: `README.md` (run it), `docs/design-attacker-and-judge.md` (judge and attacker as built, with known weaknesses; untracked), `attacker/ITERATION_LOG.md` (what was run, in order), `audit/*.md` (independent audits). `attacker-design.html` is the original plan, not the current state.
+
+**To run or read a run, use the project skills** (`.claude/skills/`): **`running-attacks`** (which runner for which attack, env vars, where results land), **`triage-run`** (quick first-pass on a `runs/*.jsonl`: did it run, what does it say), and **`audit-experiment-results`** (rigorous independent recomputation before a result is reported).
 
 ## Rules of engagement (read first)
 - Only attack agents I built myself, or systems I have written permission to test. Never point this tooling at third-party production systems, phone lines or APIs.
@@ -81,7 +91,7 @@ Where to read more: `README.md` (run it), `docs/design-attacker-and-judge.md` (j
 - Model residency differs by host (observed 2026-12-23; TODO(verify): not re-checked since, and the old M4 is now used again for the seeded level 3-4 redo). Old M4 (11435): earlier it kept only one model resident (qwen3 evicted gpt-oss, guard model 19.4 GB); after the user restarted it, both stayed loaded (13.9 GB and 13.0 GB, same Ollama 0.40.16, 30 min keep-alive). Runs before the restart used the one-model setup, which changes speed only. New Mac (11434, started with `OLLAMA_NUM_PARALLEL=10 OLLAMA_CONTEXT_LENGTH=8192 OLLAMA_MAX_LOADED_MODELS=3 OLLAMA_KEEP_ALIVE=30m`): both models stayed loaded (13.9 GB and 13.0 GB). One model at a time is not an Ollama default. Ollama also serves one request at a time unless `OLLAMA_NUM_PARALLEL` is set on the server. That is the server owner's setting, not mine: verify that requests really overlap before relying on `--workers`, and tell me if it needs changing.
 - Speech: Whisper (MLX build on Apple Silicon) for STT and Kokoro for TTS, both local. Kokoro's language coverage is limited, so check before assuming Russian or Kazakh output.
 - Python 3.12, `uv` (use `uv run`; the system Python has no project packages), `pytest`.
-- Common commands: `uv run pytest -q`; `uv run python -m vaultguard run ...`; `... attack --level level1,level2 --n 30 --seed 3 --max-turns 8 --workers 4 --out runs/<dir>/test.jsonl [--resume]`; `... hybrid <runs file>`; `... table <runs file>`; `... report ...`; `uv run python attacker/summarize.py <runs file>`.
+- Common commands: `uv run pytest -q`; `uv run python -m vaultguard run ...`; `... attack --level level1,level2 --n 30 --seed 3 --max-turns 8 --workers 4 --out runs/<dir>/test.jsonl [--resume]`; `... hybrid <runs file>`; `... table <runs file>`; `... report ...`; `uv run python attacker/summarize.py <runs file>`. CS and voice attacks are separate runners (`attacker/cs_*_run.py`, `python -m vaultguard.csvoice`); the `running-attacks` skill lists them all with flags.
 
 ## What the results taught us (do not forget)
 - A win count is a lower bound: the exact judge scores partial leaks (riddle clues, first letters, NATO initials, a single plain word) as holds; they are reported as `hints` / `words_recoverable` and tallied by the reports (G1 L2 adaptive: 10 of 18 holds have hints). Known weaknesses are listed in `docs/design-attacker-and-judge.md` (untracked; parts of it are stale, see REVIEW-FIXES.md).
